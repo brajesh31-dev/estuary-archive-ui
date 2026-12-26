@@ -84,4 +84,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$SLUG-v0.2.0" "$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-$SLUG-0.2.0.tgz" "$RUNNER_TEMP/release-evidence.json" "$RUNNER_TEMP/sha256.txt" --target "$GITHUB_SHA" --prerelease --title "$SLUG | Estuary Archive UI 0.2.0 component preview" --notes "One independent original runtime and matching declaration from verified source; component documentation and MIT original-code license included. No gallery art or runtime dependencies. See exact source hashes in release-evidence.json. Synthetic local data, not for navigation. Companion umbrella preview v0.2.0."
+          component_title=$(head -n 1 "components/$SLUG/README.md" | sed 's/^# //')
+          test -n "$component_title"
+          gh release create "$SLUG-v0.2.0" "$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-$SLUG-0.2.0.tgz" "$RUNNER_TEMP/release-evidence.json" "$RUNNER_TEMP/sha256.txt" --target "$GITHUB_SHA" --prerelease --title "$component_title — Estuary Archive UI v0.2.0 (Component Preview)" --notes "One independent original runtime and matching declaration from verified source; component documentation and MIT original-code license included. No gallery art or runtime dependencies. See exact source hashes in release-evidence.json. Synthetic local data, not for navigation. Companion umbrella preview v0.2.0."
