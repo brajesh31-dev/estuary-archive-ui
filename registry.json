@@ -60,6 +60,16 @@
       "name": "Station Comparator",
       "tag": "ea-station-comparator",
       "path": "components/station-comparator"
+    },
+    {
+      "name": "Bubble Level",
+      "tag": "ea-bubble-level",
+      "path": "components/bubble-level"
+    },
+    {
+      "name": "Field Timer",
+      "tag": "ea-field-timer",
+      "path": "components/field-timer"
     }
   ]
 }
