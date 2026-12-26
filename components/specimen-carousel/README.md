@@ -36,7 +36,7 @@ The existing public GitHub Packages v0.1.0 release contains the first three veri
 
 | Field | Type | Domain / semantics | Default |
 |---|---|---|---|
-| `selected` | `'silt'|'sand'|'shell'|'algae'` | One known material key | silt |
+| `selected` | `'silt'\|'sand'\|'shell'\|'algae'` | One known material key | silt |
 | `locked` | `boolean` | True only when sealed or literal true assigned | false |
 
 ```json
