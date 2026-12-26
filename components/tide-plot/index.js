@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,svg:focus-visible{
 <label>Tidal range <span class="small" id="range-display"></span><input type="range" id="range" min=".5" max="4" step=".1" aria-label="Tidal range"></label></fieldset>
 <div class="legend output"><span id="direction"></span><span>ILLUSTRATIVE MODEL</span></div></div>`;
     const root=this.shadowRoot;
-    for(const key of ["hour","range"])root.getElementById(key).addEventListener("input",e=>this.commit({...this.value,[key]:Number(e.target.value)}));
+    for(const key of ["hour","range"])root.getElementById(key).addEventListener("input",e=>{e.stopPropagation();this.commit({...this.value,[key]:Number(e.target.value)})});
     const svg=root.querySelector("svg");
     svg.addEventListener("click",e=>{
       const bounds=svg.getBoundingClientRect();
