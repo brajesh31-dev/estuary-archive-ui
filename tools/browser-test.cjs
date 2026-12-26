@@ -18,7 +18,7 @@ const {chromium}=require('playwright'); const assert=require('node:assert/strict
    assert.equal(await tide.evaluate(el=>el.value.range),2.5);
    assert.notEqual(await wave.getAttribute("d"),before);
    const time=await tide.locator("#time").innerText();
-   await tide.getByLabel("Observation hour").press("ArrowRight");
+   await tide.getByRole("slider",{name:"Observation hour",exact:true}).press("ArrowRight");
    assert.notEqual(await tide.locator("#time").innerText(),time);
    const sampler=page.locator("ea-depth-sampler");
    await sampler.getByLabel("Sampler depth in metres").press("ArrowRight");
