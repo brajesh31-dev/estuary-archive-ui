@@ -1,0 +1,24 @@
+name: Documentation correction
+description: Identify inaccurate or missing developer guidance
+title: "[Docs]: "
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Documentation path and exact section
+      placeholder: components/tide-plot/API.md — normalization
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is inaccurate or incomplete?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Verified source behavior or suggested correction
+      description: Provide an actual source reference, tested example or relevant official standard. Do not claim a staged package is published.
+    validations:
+      required: true
