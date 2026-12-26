@@ -36,7 +36,7 @@ The existing public GitHub Packages v0.1.0 release contains the first three veri
 
 | Field | Type | Domain / semantics | Default |
 |---|---|---|---|
-| `left` | `'mudflat'|'marsh'|'channel'|'shelf'` | Reference A | mudflat |
+| `left` | `'mudflat'\|'marsh'\|'channel'\|'shelf'` | Reference A | mudflat |
 | `right` | `same key union` | Reference B | shelf |
 
 ```json
