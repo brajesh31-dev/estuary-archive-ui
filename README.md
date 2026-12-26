@@ -28,8 +28,10 @@ Development target: **99 distinct instruments**, chosen randomly once from 30–
 | Sediment strata | Reorder known layers to recalculate the core geometry and depths. | [Standalone module](components/sediment-strata/) |
 | Beacon sequence | Toggle an eight-frame local animation and select frame interval. | [Standalone module](components/beacon-sequence/) |
 | Ledger seal | Deliberate hold-to-commit or explicit two-step confirmation, with a physical stamp. | [Standalone module](components/ledger-seal/) |
+| Quadrat counter | Mark spatial cells and calculate actual classification coverage and counts. | [Standalone module](components/quadrat-counter/) |
+| Station comparator | Choose and swap two independent reference datasets; derive signed differences. | [Standalone module](components/station-comparator/) |
 
-The source registry contains ten controls. Each runtime module is one independent file with its own styles and geometry, no downloads or shared JavaScript. The live gallery is deployed only after hosted verification. Package releases are code-only previews of the implemented inventory, not completed 99-instrument releases.
+The source registry contains twelve controls. Each runtime module is one independent file with its own styles and geometry, no downloads or shared JavaScript. The live gallery is deployed only after hosted verification. Package releases are code-only previews of the implemented inventory, not completed 99-instrument releases.
 
 ## Repository journey
 1. Validate each instrument in isolation and on the gallery.
