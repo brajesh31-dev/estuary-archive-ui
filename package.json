@@ -39,6 +39,14 @@
     "./current-vane": {
       "types": "./components/current-vane/index.d.ts",
       "import": "./components/current-vane/index.js"
+    },
+    "./sample-divider": {
+      "types": "./components/sample-divider/index.d.ts",
+      "import": "./components/sample-divider/index.js"
+    },
+    "./sediment-strata": {
+      "types": "./components/sediment-strata/index.d.ts",
+      "import": "./components/sediment-strata/index.js"
     }
   },
   "license": "MIT",
