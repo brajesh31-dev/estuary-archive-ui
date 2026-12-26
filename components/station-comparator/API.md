@@ -10,7 +10,7 @@ Use the `ea-station-comparator` custom element with one independent ES-module ru
 
 | Field | Type | Domain / semantics | Default |
 |---|---|---|---|
-| `left` | `'mudflat'|'marsh'|'channel'|'shelf'` | Reference A | mudflat |
+| `left` | `'mudflat'\|'marsh'\|'channel'\|'shelf'` | Reference A | mudflat |
 | `right` | `same key union` | Reference B | shelf |
 
 Representative initial value in the gallery/demo:
