@@ -22,3 +22,5 @@ jobs:
         run: node tools/verify.mjs
       - name: Verify 3 independent scoped package variants without publishing
         run: node tools/check-distribution.mjs "$GITHUB_SHA"
+      - name: Verify all 42 individual scoped archives without publishing
+        run: node tools/check-component-distribution.mjs "$GITHUB_SHA"
