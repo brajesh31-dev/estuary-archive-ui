@@ -1,0 +1,58 @@
+name: Publish verified code-only preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  packages: write
+concurrency:
+  group: code-preview-publication
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify original standalone modules
+        run: node tools/verify.mjs
+      - name: Install pinned test tooling
+        run: npm install --prefix /tmp/estuary-preview-test --ignore-scripts --no-audit --no-fund playwright@1.56.0 typescript@5.9.3
+      - name: Check actual browser behavior
+        run: |
+          /tmp/estuary-preview-test/node_modules/.bin/playwright install --only-shell chromium
+          NODE_PATH=/tmp/estuary-preview-test/node_modules node tools/browser-test.cjs
+      - name: Check declarations
+        run: /tmp/estuary-preview-test/node_modules/.bin/tsc --noEmit --strict --lib ES2022,DOM components/*/index.d.ts
+      - name: Assemble strict code-only package
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/estuary-package"
+          mkdir -p "$stage/components" "$stage/docs"
+          cp README.md LICENSE "$stage/"
+          cp docs/architecture.md "$stage/docs/"
+          for component in tide-plot depth-sampler transect-picker; do
+            mkdir -p "$stage/components/$component"
+            cp "components/$component/index.js" "components/$component/index.d.ts" "components/$component/README.md" "$stage/components/$component/"
+          done
+          STAGE="$stage" node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs";const manifest=JSON.parse(readFileSync("package.json","utf8"));if(!manifest.private||manifest.publishConfig.registry!=="https://npm.pkg.github.com")throw Error("Unexpected developer manifest");manifest.private=false;writeFileSync(process.env.STAGE+"/package.json",JSON.stringify(manifest,null,2)+"\n")'
+          npm --cache "$RUNNER_TEMP/npm-cache" pack "$stage" --ignore-scripts --offline --pack-destination "$RUNNER_TEMP"
+          bundle="$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-0.1.0.tgz"
+          tar -tzf "$bundle" | sort > "$RUNNER_TEMP/pack-inventory.txt"
+          cat "$RUNNER_TEMP/pack-inventory.txt"
+          test "$(wc -l < "$RUNNER_TEMP/pack-inventory.txt")" -eq 13
+          if grep -E '(^|/)(media|art|demo.html|index.html|gallery.css)(/|$)' "$RUNNER_TEMP/pack-inventory.txt"; then exit 1; fi
+          test -f "$bundle"
+      - name: Publish solely to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s\n' '@brajesh31-dev:registry=https://npm.pkg.github.com' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$RUNNER_TEMP/estuary.npmrc"
+          npm --userconfig "$RUNNER_TEMP/estuary.npmrc" publish "$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-0.1.0.tgz" --registry=https://npm.pkg.github.com --ignore-scripts
+      - name: Create explicitly labelled preview release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v0.1.0 "$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-0.1.0.tgz" --target "$GITHUB_SHA" --prerelease --title "Estuary Archive UI 0.1.0 preview" --notes "Initial verified preview: 3 standalone interactive instruments of the 99-instrument target. Code-only package archive included. Gallery illustration is separate and is not licensed under the code license. Data is synthetic and not for navigation."
