@@ -1,44 +1,290 @@
 # Estuary Archive UI
 
-**A coastal field collection by Brajesh Kumar.** Original, dependency-free native web components that turn measurements into tangible interface controls. The design language draws from archival charts, salt-weathered brass, sea-glass, calibrated instrument dials and the quiet visual hierarchy of scientific field notes.
+**The quiet edge of water.**  
+A collection of original, dependency-free native web controls by **Brajesh Kumar**, inspired by a coastal field observatory, weathered brass instruments, tidal charts and handwritten field records.
 
-Development target: **99 distinct instruments**, chosen randomly once from 30–300. The progress count in the gallery and component registry reflects implemented controls only; it is not a claim that the entire target is ready.
+[🌊 Open the live instrument gallery](https://brajesh31-dev.github.io/estuary-archive-ui/) · [Source registry](registry.json) · [Developer documentation](docs/README.md) · [GitHub Packages](https://github.com/brajesh31-dev/estuary-archive-ui/pkgs/npm/estuary-archive-ui) · [Releases](https://github.com/brajesh31-dev/estuary-archive-ui/releases)
 
-## Use
-- Open the gallery or standalone examples via a local HTTP server.
-- Every custom element has keyboard-operable native input, a documented value and change event, form association, and reduced motion styles.
-- The synthetic data in the tide plot is an illustration; this project is not a real navigation, safety or environmental prediction instrument.
+![A fictional coastal field-station workbench with a brass compass, specimen jar and hand-drawn chart beside a rain-streaked window](https://brajesh31-dev.github.io/estuary-archive-ui/media/coastal-archive.webp)
 
-```html
-<script type="module" src="components/tide-plot/index.js"></script>
-<ea-tide-plot name="observation"></ea-tide-plot>
-```
+*Original fictional field station artwork, commissioned for this repository's showcase. The image is separate from the component runtime and registry tarballs. See [artwork provenance and exclusions](ARTWORK.md).*
 
-## Implemented source controls
+## Contents
 
-| Instrument | Actual state and operation | Module |
-| --- | --- | --- |
-| Tide plot | Synthetic observation hour and tidal amplitude alter the waveform and reading. | [Standalone module](components/tide-plot/) |
-| Depth sampler | Lower an animated sample bottle and store a short rolling depth log. | [Standalone module](components/depth-sampler/) |
-| Transect picker | Select ordered stations to redraw a route. | [Standalone module](components/transect-picker/) |
-| Survey brush | Directly drag two chart handles; bounds, interval length and mean update together. | [Standalone module](components/survey-brush/) |
-| Specimen carousel | Rotate a sample wheel, choose a specimen and seal/unseal the classification. | [Standalone module](components/specimen-carousel/) |
-| Current vane | Directly drag a polar vector, updating its bearing, length and flow movement. | [Standalone module](components/current-vane/) |
-| Sample divider | Allocate a conserved 100-unit sample; proportional linked portions tilt a balance. | [Standalone module](components/sample-divider/) |
-| Sediment strata | Reorder known layers to recalculate the core geometry and depths. | [Standalone module](components/sediment-strata/) |
-| Beacon sequence | Toggle an eight-frame local animation and select frame interval. | [Standalone module](components/beacon-sequence/) |
-| Ledger seal | Deliberate hold-to-commit or explicit two-step confirmation, with a physical stamp. | [Standalone module](components/ledger-seal/) |
-| Quadrat counter | Mark spatial cells and calculate actual classification coverage and counts. | [Standalone module](components/quadrat-counter/) |
-| Station comparator | Choose and swap two independent reference datasets; derive signed differences. | [Standalone module](components/station-comparator/) |
-| Bubble level | Set two-axis raw tilt, tare the local reference, and calculate actual relative offset. | [Standalone module](components/bubble-level/) |
-| Field timer | Browser-local countdown, pause/resume, reset and actual completion event. | [Standalone module](components/field-timer/) |
+- [What the project is](#what-the-project-is)
+- [Current scope and distribution status](#current-scope-and-distribution-status)
+- [Interactive component inventory](#interactive-component-inventory)
+- [Quick start](#quick-start)
+- [Installation and distribution](#installation-and-distribution)
+- [Native forms and typed state](#native-forms-and-typed-state)
+- [How the interaction pipeline works](#how-the-interaction-pipeline-works)
+- [Design and accessibility](#design-and-accessibility)
+- [Local development and verification](#local-development-and-verification)
+- [Developer documentation map](#developer-documentation-map)
+- [Security, contribution and support](#security-contribution-and-support)
+- [Versioning, licensing and artwork](#versioning-licensing-and-artwork)
 
-The source registry contains fourteen controls. Each runtime module is one independent file with its own styles and geometry, no downloads or shared JavaScript. The live gallery is deployed only after hosted verification. Package releases are code-only previews of the implemented inventory, not completed 99-instrument releases.
+## What the project is
 
-## Repository journey
-1. Validate each instrument in isolation and on the gallery.
-2. Preserve independently meaningful controls; never clone recolors merely to meet the target.
-3. Document value contracts, keyboard behavior and limitations, and run regression checks.
-4. Deploy the verified source to GitHub Pages.
+Estuary Archive transforms application controls into tangible, physical-feeling instruments. Each control has a small original visual scene and a narrowly defined value contract. The goal is not a collection of ordinary cards decorated with marine imagery: the instrument's actual geometry or action must respond to the same state that a consumer can read, assign, serialize and test.
 
-See [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md) and [ARTWORK](ARTWORK.md). Original code is intended for MIT distribution; imagery is maintained separately.
+For example:
+
+- A chart brush cannot cross its endpoints; its highlighted interval and mean are calculated from actual bounded values.
+- A sample divider redistributes its remaining portions to conserve exactly 100 units, rather than displaying three independent decorative progress bars.
+- A specimen wheel has independent selection and a local seal/unseal interlock. Its rotation is a consequence of the chosen key.
+- A local countdown uses a monotonic clock, preserving elapsed time across pause/resume.
+- A ledger stamp commits only after a deliberate hold or equivalent explicit review-and-confirm interaction.
+
+Every public component runtime is **one self-contained ES module**. Each registers a native custom element, uses an isolated shadow DOM, includes its own styling and original code-native SVG/CSS geometry, and exposes real application state. No shared runtime, external stylesheet, remote image, framework dependency, remote dataset, bundled font, API token or hidden service is required.
+
+The scope is deliberately browser-local and fictional. Estuary does not receive live tide levels or instrument data, control equipment, authenticate a user, make legal seals, or calculate real navigational safety. Use the components as interface primitives and fictional simulations.
+
+## Current scope and distribution status
+
+| Surface | Verified state |
+| --- | --- |
+| Live gallery / source | **14 original independent controls**, all verified at the current source checkpoint |
+| Historical planning target | 99 controls, randomly selected once from 30–300. This is a planning count, not a claim of completed controls; further expansion is paused while this repository is completed. |
+| Last baseline control deployment | [GitHub Actions run 51876793128](https://github.com/brajesh31-dev/estuary-archive-ui/actions/runs/51876793128), source [990a1b9](https://github.com/brajesh31-dev/estuary-archive-ui/commit/990a1b91747705ad82f2d56fb7aeac634887678f) |
+| Public GitHub Packages | [v0.1.0](https://github.com/brajesh31-dev/estuary-archive-ui/pkgs/npm/estuary-archive-ui), containing the initial three controls |
+| Existing release | [v0.1.0 preview](https://github.com/brajesh31-dev/estuary-archive-ui/releases/tag/v0.1.0), explicitly labeled as an initial preview |
+| 14-control distribution candidate | v0.2.0 source/packaging candidate; existing published version is not silently overwritten |
+| npm.js candidate scopes | Personal `@brajesh31/estuary-archive-ui` and organization `@brajesh31-dev/estuary-archive-ui`. Owner scope and baseline code-only dry runs have been verified; actual public publishing still requires the separate authorized 2FA step. Do not assume these npm packages are presently public. |
+| jsDelivr | All 14 immutable GitHub-source module URLs at the baseline commit were verified byte-for-byte. This does not depend on an npm publication. |
+
+See [versioning and distribution](docs/distribution.md) for installation channels and the difference between source, gallery, staged archives and actual package publication. The GitHub repository remains the source of truth for code and verified run history.
+
+## Interactive component inventory
+
+Every row is a working control with its own runtime, declaration file, demo and developer API guide. Select the standalone demo to exercise that specific control without loading the rest of the gallery.
+
+| ID | Instrument | State and actual response | Demo | API |
+|---|---|---|---|---|
+| EA-01 | Tide Plot | Hour + amplitude drive a periodic synthetic waveform, cursor and height. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/tide-plot/demo.html) | [API](components/tide-plot/API.md) |
+| EA-02 | Depth Sampler | Bounded depth and last-five ordered sample log. Animated bottle follows selected depth. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/depth-sampler/demo.html) | [API](components/depth-sampler/API.md) |
+| EA-03 | Transect Picker | Ordered unique station keys drive an actual connected route. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/transect-picker/demo.html) | [API](components/transect-picker/API.md) |
+| EA-04 | Survey Brush | Two endpoints cannot cross; selected region, length and calculated mean respond. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/survey-brush/demo.html) | [API](components/survey-brush/API.md) |
+| EA-05 | Specimen Carousel | Keyed selection drives original rotating wheel; sealed state interlocks editing. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/specimen-carousel/demo.html) | [API](components/specimen-carousel/API.md) |
+| EA-06 | Current Vane | Bearing and magnitude drive polar vector and moving local flow traces. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/current-vane/demo.html) | [API](components/current-vane/API.md) |
+| EA-07 | Sample Divider | Three linked integer portions always total100; actual balance tilt and fill. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/sample-divider/demo.html) | [API](components/sample-divider/API.md) |
+| EA-08 | Sediment Strata | Ordered four-layer record with actual rendered order and cumulative depths. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/sediment-strata/demo.html) | [API](components/sediment-strata/API.md) |
+| EA-09 | Beacon Sequence | Eight-frame Boolean sequence, bounded timing and explicit local playback. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/beacon-sequence/demo.html) | [API](components/beacon-sequence/API.md) |
+| EA-10 | Ledger Seal | Deliberate local Boolean commit: hold700ms or explicit review/confirm. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/ledger-seal/demo.html) | [API](components/ledger-seal/API.md) |
+| EA-11 | Quadrat Counter | Sixteen spatial labels produce real classification counts and occupied coverage. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/quadrat-counter/demo.html) | [API](components/quadrat-counter/API.md) |
+| EA-12 | Station Comparator | Two independent dataset keys drive three comparisons and B−A deltas. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/station-comparator/demo.html) | [API](components/station-comparator/API.md) |
+| EA-13 | Bubble Level | Raw two-axis input plus tare reference produces actual relative offsets. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/bubble-level/demo.html) | [API](components/bubble-level/API.md) |
+| EA-14 | Field Timer | Monotonic local countdown, pause/resume and completion event. | [Demo](https://brajesh31-dev.github.io/estuary-archive-ui/components/field-timer/demo.html) | [API](components/field-timer/API.md) |
+
+![Diagram showing five control families: numeric observation, selection and ordering, constrained state, local sequencing and calibration](https://raw.githubusercontent.com/brajesh31-dev/estuary-archive-ui/main/docs/diagrams/control-families.svg)
+
+*Control family map. Different domains and state contracts make the instruments independently useful; a new color or texture is not a new control.*
+
+## Quick start
+
+### Open the gallery without installing
+
+Visit the [live Pages gallery](https://brajesh31-dev.github.io/estuary-archive-ui/). Every instrument can be operated in the collection or opened independently through its standalone demonstration.
+
+### Copy one runtime
+
+Clone the source and run a simple local static server. The repository requires no application build or dependency install for the gallery itself.
+
+~~~sh
+git clone https://github.com/brajesh31-dev/estuary-archive-ui.git
+cd estuary-archive-ui
+python3 -m http.server 8000
+~~~
+
+Open `http://localhost:8000`. For an app that only needs the tide plot, copy `components/tide-plot/index.js` into the app and load the module:
+
+~~~html
+<script type="module" src="./components/tide-plot/index.js"></script>
+<ea-tide-plot hour="6" range="2.4" name="observation"></ea-tide-plot>
+~~~
+
+The custom element registers itself; there is no app initialization framework. Every control has an independent module path in [registry.json](registry.json). Select only the controls you need, not the whole archive.
+
+## Installation and distribution
+
+### Immutable CDN: available for all 14 verified runtimes
+
+Use a GitHub-backed jsDelivr path pinned to the verified source commit, not a changing main-branch URL:
+
+~~~html
+<script type="module"
+  src="https://cdn.jsdelivr.net/gh/brajesh31-dev/estuary-archive-ui@990a1b91747705ad82f2d56fb7aeac634887678f/components/tide-plot/index.js">
+</script>
+<ea-tide-plot></ea-tide-plot>
+~~~
+
+Replace `tide-plot` with a slug from the component registry. All fourteen paths at this immutable commit were checked against the exact GitHub source bytes. This is a GitHub-backed CDN delivery path, not an npm delivery claim. The pinned version preserves reproducibility if the default branch later changes.
+
+### Verified existing GitHub Packages preview
+
+The initial public release v0.1.0 includes Tide Plot, Depth Sampler and Transect Picker only. Using the actual existing package version:
+
+~~~sh
+npm install --registry=https://npm.pkg.github.com @brajesh31-dev/estuary-archive-ui@0.1.0
+~~~
+
+~~~js
+import "@brajesh31-dev/estuary-archive-ui/tide-plot";
+~~~
+
+GitHub Packages may require a valid npm client authentication context with appropriate package-read permission. Credentials are not a part of this project. Use the official GitHub Packages configuration guidance. An immutable CDN module or local source copy does not depend on the package registry.
+
+### npm.js scope candidates (staged, not an availability claim)
+
+The intended npm scopes for the expanded candidate are the verified personal `@brajesh31` and existing organization `@brajesh31-dev`. Each code-only v0.2.0 baseline candidate was inspected before publishing. An expanded developer-documentation staging dry-run was also checked locally; the exact final stage requires its own inventory check. Public availability is contingent on the separate owner-approved npm 2FA workflow; an npm dry-run is not a publication.
+
+Only after the package/version has been verified public, the expected commands are:
+
+~~~sh
+npm install @brajesh31/estuary-archive-ui@0.2.0
+# or the organization scope, after its version is verified:
+npm install @brajesh31-dev/estuary-archive-ui@0.2.0
+~~~
+
+Do not try the candidate commands under the assumption that a version already exists. The [distribution guide](docs/distribution.md) explains how to verify each registry, CDN route, and release.
+
+## Native forms and typed state
+
+Each host exposes a normalized `value` field and a read-only disabled getter. Components use ElementInternals to participate in native FormData. The controls do not use hidden input proxies or require a framework.
+
+~~~html
+<script type="module" src="./components/sample-divider/index.js"></script>
+<form id="survey">
+  <ea-sample-divider name="allocation"
+    field="40" lab="40" archive="20"></ea-sample-divider>
+  <button type="reset">Restore defaults</button>
+  <button type="submit">Read sample</button>
+</form>
+~~~
+
+~~~js
+const form = document.getElementById("survey");
+const divider = form.querySelector("ea-sample-divider");
+await customElements.whenDefined("ea-sample-divider");
+
+divider.addEventListener("input", () => {
+  // Immediate UI feedback during an interactive change.
+  console.log(divider.value);
+});
+
+divider.addEventListener("change", () => {
+  // Persist a normalized application snapshot when the interaction commits.
+  console.log(divider.value);
+});
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const encoded = new FormData(form).get("allocation");
+  const allocation = encoded === null ? null : JSON.parse(encoded);
+  // Validate data in the real application before persistence.
+  console.log(allocation);
+});
+~~~
+
+Each control exports its named custom element class and declaration contract. A consuming TypeScript application can use the HTMLElementTagNameMap declarations for host typing. For example, after loading the source module:
+
+~~~ts
+const control = document.querySelector("ea-sample-divider")!;
+const total = control.value.field + control.value.lab + control.value.archive;
+~~~
+
+The getter returns a normalized snapshot; nested array state is copied. Setters normalize or reject invalid domain values as documented in each [component API guide](docs/API-INDEX.md). Programmatic writes do not synthesize user input/change events. A disabled fieldset or disabled attribute excludes the control from FormData. Form reset restores each component's declared defaults.
+
+## How the interaction pipeline works
+
+~~~mermaid
+flowchart LR
+    A[Pointer or native keyboard input] --> B[Normalize and enforce domain invariant]
+    B --> C[Independent component state]
+    C --> D[Scoped visual geometry]
+    C --> E[Accessible text and native control feedback]
+    C --> F[ElementInternals serialized form value]
+    C --> G[input / change event on host]
+    H[Programmatic value] --> B
+    I[Form reset / disable] --> B
+~~~
+
+*Conceptual relationship of state, rendering, forms and events. Not all controls emit both events on every intermediate movement; the component API documents precise timing. Programmatic changes are silent.*
+
+The host state is the center of the implementation. Rendering is derived from it; painted values never become a hidden source of truth. Domain-specific rules live in each module, while native form and event semantics create a familiar integration contract. Because each module is self-contained, consumers can copy one control without bringing in adjacent controls or the gallery.
+
+![Original architecture diagram connecting input, domain state, physical visual, accessibility, FormData, and event subscribers](https://raw.githubusercontent.com/brajesh31-dev/estuary-archive-ui/main/docs/diagrams/runtime-pipeline.svg)
+
+*An original code-native diagram of the runtime boundaries. The gallery image, README diagrams and deployment files are outside the registry runtime archive.*
+
+Read the detailed [runtime architecture](docs/architecture.md) and [integration patterns](docs/integration.md).
+
+## Design and accessibility
+
+The design language is restrained: pale archival paper, deep sea-green instrument faces, brass and frosted sea-glass tones, small functional annotations, tactile movement, and original geometric texture. The physical metaphor must help the user understand what a control does, rather than concealing its value.
+
+- **Motion describes state.** A wheel rotates because its key changes; a bottle moves because depth changes; a stamp completes only after a deliberate action.
+- **Text and geometry agree.** Numeric readouts, selection labels and visual feedback derive from the same state.
+- **Native semantics first.** Real buttons, sliders and select elements provide keyboard access rather than a simulated mouse-only surface.
+- **Reduced motion.** Decoration is removed or restrained while controls preserve the same value semantics. Explicit timer or light-pattern playback remains user-directed, not automatically launched.
+- **Accessible alternatives.** For ordered layers, keyboard move buttons accompany direct pointer dragging. For the ledger hold, explicit review and confirm are available. For polar or chart gestures, labeled native controls provide direct keyboard operation.
+
+We test critical interactions and responsive layout; this is not a claim of a formal WCAG conformance certification. Read [accessibility guide](docs/accessibility.md) and [design principles](docs/design-system.md) for known limitations, controls, and an evaluation procedure.
+
+## Local development and verification
+
+For a repository contributor:
+
+~~~sh
+# No runtime dependency install is needed for any instrument.
+node tools/verify.mjs
+
+# Run documentation and package inventory checks when available in this revision.
+node tools/verify-docs.mjs
+node tools/verify-package.mjs
+~~~
+
+The source gate confirms that every registry entry has a module, declaration, demo and guide, the actual gallery count is accurate, and the runtime has no static/dynamic imports, external stylesheet dependency or direct network call. It also checks module syntax.
+
+The hosted Pages workflow additionally installs pinned test-only tooling, runs strict TypeScript checks against every declaration, executes the browser suite at desktop/mobile widths with reduced motion, and packages the verified static gallery artifact. No gate is disabled just to make a build pass.
+
+The browser suite exercises actual chart movement, sample capture, ordered routes, non-crossing ranges, selection interlocks, polar dragging, mass conservation, draggable strata, local timers, confirmation cancellation, data coverage and signed comparison. It also checks independent form serialization, reset, disabled behavior, and responsive document width. This is runtime evidence rather than a source-only claim.
+
+More detail, including test limitations and evidence conventions, is in the [testing guide](docs/testing.md) and [release checklist](docs/releasing.md).
+
+## Developer documentation map
+
+| Topic | Reference |
+|---|---|
+| Search all developer material | [Documentation index](docs/README.md) |
+| Full API directory | [API index](docs/API-INDEX.md) |
+| Runtime design and contracts | [Architecture](docs/architecture.md) |
+| Stable interop and property timing | [Integration](docs/integration.md) |
+| Form semantics and events | [Forms and event patterns](docs/forms-events.md) |
+| Keyboard, focus, motion and known constraints | [Accessibility](docs/accessibility.md) |
+| Original surfaces, animation and design | [Design system](docs/design-system.md) |
+| Reproduction and automated evidence | [Testing](docs/testing.md) |
+| Runtime trust boundary and responsible reporting | [Security model](docs/security-model.md) |
+| Installation, CDN, version scope and registry status | [Distribution](docs/distribution.md) |
+| Compatibility, upgrade notes | [Versioning](docs/versioning.md) |
+| Operational release gates | [Releasing](docs/releasing.md) |
+| Common issues and diagnosis | [Troubleshooting](docs/troubleshooting.md) |
+| How to contribute | [Contributing](CONTRIBUTING.md) |
+| How to obtain help | [Support](SUPPORT.md) |
+| Project conduct | [Code of conduct](CODE_OF_CONDUCT.md) |
+
+## Security, contribution and support
+
+The repository uses the default single main branch. Review changes against actual component behavior and tests, not quantity targets. New issues and pull requests should represent real defects or useful improvements; do not create filler records merely to increase statistics.
+
+Private vulnerability reporting, secret scanning/push prevention and dependency/security updates are enabled as verified owner repository settings. Malware alerts and GitHub's built-in default CodeQL configuration were enabled as additional protection; the [initial CodeQL run 51878362977](https://github.com/brajesh31-dev/estuary-archive-ui/actions/runs/51878362977) for JavaScript/TypeScript and GitHub Actions completed successfully, with zero open CodeQL alerts at the verified checkpoint. Zero open Dependabot alerts and zero unresolved secret alerts were also observed. These are point-in-time findings, not a permanent zero-vulnerability claim. We use explicit security rules for the original runtime and inspect dependency or packaging changes. See [SECURITY.md](SECURITY.md) and [security model](docs/security-model.md).
+
+General questions, reproduction guidance and bug-report requirements are explained in [SUPPORT.md](SUPPORT.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Please observe the [code of conduct](CODE_OF_CONDUCT.md). Public issue templates are for reproducible non-sensitive bugs and constructive proposals. Report potential vulnerabilities privately rather than disclosing exploit details, secrets or private information in a public thread.
+
+## Versioning, licensing and artwork
+
+The verified existing public release v0.1.0 contains three controls, even though the current gallery now contains 14. The staged expanded release is version0.2.0; a version may be described as published only after the exact registry and release are verified. No dependency or installation claim is made based merely on source manifests or dry-run output.
+
+Original software and original code-native visual geometry are MIT-licensed under [LICENSE](LICENSE). The fictional hero photograph and gallery illustration assets are explicitly separate from code distribution. Registry packages exclude the hero, gallery, demos and standalone gallery diagrams. Developer documentation and declarations may be included in code distributions as allowed by the package manifest. See [ARTWORK.md](ARTWORK.md) and [distribution](docs/distribution.md).
+
+**Bibliographic context:** the controls are original interface experiments, not replicas of a manufacturer's product or real-world station apparatus. All numbers and records presented are deterministic local examples for interaction development. They are not a substitute for real observations, engineering analysis or authoritative operational guidance.
