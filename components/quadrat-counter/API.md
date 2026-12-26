@@ -10,7 +10,7 @@ Use the `ea-quadrat-counter` custom element with one independent ES-module runti
 
 | Field | Type | Domain / semantics | Default |
 |---|---|---|---|
-| `cells` | `('empty'|'algae'|'shell'|'stone')[]` | Exactly16 row-major classifications | 16 empty cells |
+| `cells` | `('empty'\|'algae'\|'shell'\|'stone')[]` | Exactly16 row-major classifications | 16 empty cells |
 
 Representative initial value in the gallery/demo:
 
