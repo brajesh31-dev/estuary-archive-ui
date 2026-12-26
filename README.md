@@ -30,8 +30,10 @@ Development target: **99 distinct instruments**, chosen randomly once from 30–
 | Ledger seal | Deliberate hold-to-commit or explicit two-step confirmation, with a physical stamp. | [Standalone module](components/ledger-seal/) |
 | Quadrat counter | Mark spatial cells and calculate actual classification coverage and counts. | [Standalone module](components/quadrat-counter/) |
 | Station comparator | Choose and swap two independent reference datasets; derive signed differences. | [Standalone module](components/station-comparator/) |
+| Bubble level | Set two-axis raw tilt, tare the local reference, and calculate actual relative offset. | [Standalone module](components/bubble-level/) |
+| Field timer | Browser-local countdown, pause/resume, reset and actual completion event. | [Standalone module](components/field-timer/) |
 
-The source registry contains twelve controls. Each runtime module is one independent file with its own styles and geometry, no downloads or shared JavaScript. The live gallery is deployed only after hosted verification. Package releases are code-only previews of the implemented inventory, not completed 99-instrument releases.
+The source registry contains fourteen controls. Each runtime module is one independent file with its own styles and geometry, no downloads or shared JavaScript. The live gallery is deployed only after hosted verification. Package releases are code-only previews of the implemented inventory, not completed 99-instrument releases.
 
 ## Repository journey
 1. Validate each instrument in isolation and on the gallery.
