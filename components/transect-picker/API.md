@@ -10,7 +10,7 @@ Use the `ea-transect-picker` custom element with one independent ES-module runti
 
 | Field | Type | Domain / semantics | Default |
 |---|---|---|---|
-| `stations` | `('A'|'B'|'C'|'D')[]` | Ordered, unique known keys | [] |
+| `stations` | `('A'\|'B'\|'C'\|'D')[]` | Ordered, unique known keys | [] |
 
 Representative initial value in the gallery/demo:
 
