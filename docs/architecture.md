@@ -1,21 +1,73 @@
 # Runtime architecture and contracts
 
-## Standalone modules
+## Design boundary
 
-Every public runtime is exactly one ES module that includes its own styles, rendering logic and shadow DOM. The source is intentionally independent instead of importing a shared component engine. Native custom element definitions are guarded so repeated module loading does not throw. Each instrument uses a local state object and returns copies rather than exposing mutable arrays across instances.
+Estuary Archive is a browser-local custom-element collection, not a monolithic application. The gallery is a showcase that loads multiple independent source modules; the gallery's stylesheet, original hero, README art and environment are not part of any component runtime.
 
-Native form association uses ElementInternals: JSON state is emitted as the form value, disabled state suppresses it, and the history restore callback parses only through the value normalizer. Reset is defined per control. Consumers should bind on the host rather than assuming a particular internal shadow node. Internal node shapes are implementation details.
+Every public runtime is exactly one ES module containing its own scoped styling, layout, graphic geometry, local interaction logic, domain normalization, event dispatch and form lifecycle. This makes a consumer free to copy a single module without a framework or sibling dependency. Original code-native SVG/CSS visual elements are embedded, not image requests.
 
-## Input events and state
+## Source organization
 
-Programmatic writes to value are silent. A user action commits normalized state, updates geometry and dispatches bubbling/composed input and change events. Listen for change when storing the selected value. Native slider events are prevented from duplicating the public composed input event.
+~~~text
+components/
+  <instrument>/
+    index.js       # only required runtime
+    index.d.ts     # exported typed contract
+    demo.html      # standalone interactive educational example
+    README.md      # consumer integration guide
+    API.md         # exact value and behavioral contract
+registry.json      # implemented source inventory and historical target
+tools/             # development-only validation
+docs/              # maintainer and integration documentation
+media/             # separate original fiction gallery art
+~~~
 
-Every numeric input exposes actual state and appropriate native keyboard controls. Each station has a native button, a descriptive accessible label, and independent pressed state. The SVG route reflects selected order; no decoration substitutes for the state contract.
+The package allowlist is narrower than the repository tree. Packaging includes only approved original runtime code, declaration files, permitted developer documentation, manifest and code license; it does not include gallery, demo HTML, separate visual assets or workflow files.
 
-## Test boundaries
+## The state and render pipeline
 
-Data is synthetic and must not be used in real outdoor decisions. The browser test checks rendered state rather than relying solely on source strings, tests actual keyboard and button behavior, verifies form submissions and checks three viewport widths. Source validation independently ensures that gallery count and target match the registry and that each component runtime has no imports.
+~~~mermaid
+flowchart TD
+    A[Native input or pointer gesture] --> B[Control-specific normalizer]
+    B --> C[Instance state]
+    C --> D[Shadow DOM / physical visualization]
+    C --> E[Labels, readouts and pressed states]
+    C --> F[ElementInternals form value]
+    C --> G[Host event dispatch]
+    H[Programmatic assignment] --> B
+    I[Form reset or declared defaults] --> B
+~~~
 
-## Design
+The pipeline expresses an important distinction: a user input is an operation that may update value and emit user events; changing the public value property is a controlled programmatic write and remains silent. The exact timing of input/change events differs across instrument types and is documented per component. Rendering does not read coordinates from a painted illustration to derive a business state; rendering follows the normalized model.
 
-Gallery styling is intentionally separate from the controls so they can be embedded in applications without pulling the gallery or its imagery. The fictional coastal station photograph is used only in the showcase. Registry package files must exclude the gallery, media and demo folders while preserving component runtime and accompanying developer documentation.
+Each instance stores its own mutable state. Shared constant tables are static data describing fictional station observations or known material identifiers. Getter results are copied, including nested arrays. Public value objects are intentionally bounded domains rather than exposed mutable references.
+
+## Registration and lifecycle
+
+The native custom-element registration guard prevents re-registering the same tag if a module is loaded more than once. Browser module loading also caches modules by URL within the document. The guard does not establish version conflict resolution between different incompatible module versions. Choose one tag implementation for a window.
+
+Some components initialize from declared attributes on their first connection. This is why integration examples wait for registration, connect the host, then set initial application state. Native attribute observation, where explicitly implemented, normalizes updated attribute values. Attributes usually establish form-reset defaults, but attribute behavior is defined by the component contract.
+
+A timer or preview must not outlive the host. Beacon Sequence clears its timer when disconnected or disabled. Field Timer clears the interval and preserves a paused state when disconnected or disabled. Ledger Seal cancels its pending hold on disconnect or disable. Other controls have no active external resources; pointer gestures use pointer capture with cancellation behavior as described by their individual API.
+
+## Native form association
+
+The registered host is form-associated and uses ElementInternals. A name attribute sets the FormData key; typically the serialized value is JSON for an object or array, while Ledger Seal's Boolean string is JSON-equivalent. Disabling omits the entry; reset restores defined defaults; history restoration parses through the normalizer. No hidden input mirror is required.
+
+The disabled getter is an interface state, not an application authorization check. A controlled application can assign programmatic values separately from local user activation. Use the [form integration guide](forms-events.md) for event examples and the [security model](security-model.md) for server validation.
+
+## Domain families
+
+- Numeric observation: Tide Plot, Depth Sampler, Survey Brush, Current Vane.
+- Ordered/keyed records: Transect Picker, Specimen Carousel, Sediment Strata.
+- Conserved and relative state: Sample Divider, Bubble Level.
+- Timing or deliberate confirmation: Beacon Sequence, Ledger Seal, Field Timer.
+- Spatial counts and comparison: Quadrat Counter, Station Comparator.
+
+These families share architecture principles, not a shared runtime library. Repeated base lifecycle code in early modules is intentional: each module must remain independently copyable. Any future factoring into a build-time source generator must still produce one auditable file per runtime, without changing the public component inventory or violating the dependency-free consumer contract.
+
+## Verification boundary
+
+The source verifier checks exact registry/gallery inventory, syntax and runtime autonomy. Hosted browser tests check the actual visible controls, pointer and keyboard input, state derived from geometry, native form behavior and responsive widths. Strict declaration checks are run before Pages deployment. Separate packaging verification checks the tarball allowlist; security scanning uses GitHub's built-in default CodeQL and dependency/security alerting.
+
+Neither source checks nor test runs are scientific validation or formal accessibility certification. All measurements are fictional and all user state is local. See [testing](testing.md), [design system](design-system.md) and [accessibility](accessibility.md).
