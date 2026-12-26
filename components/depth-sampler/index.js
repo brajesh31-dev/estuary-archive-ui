@@ -57,7 +57,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,svg:focus-visible{
 <div class="column meter" aria-hidden="true" id="column"><div class="line"></div><div class="bottle"></div><div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100m</span></div></div>
 <fieldset><label>Lower to depth <input type="range" min="0" max="100" step="5" id="depth-input" aria-label="Sampler depth in metres"></label><div class="sample-row"><button id="collect" type="button">Capture sample</button><button id="clear" type="button">Clear log</button></div></fieldset>
 <div id="history" class="history" aria-live="polite"></div></div>`;
-    const r=this.shadowRoot;r.getElementById("depth-input").addEventListener("input",e=>this.commit({...this.value,depth:Number(e.target.value)}));
+    const r=this.shadowRoot;r.getElementById("depth-input").addEventListener("input",e=>{e.stopPropagation();this.commit({...this.value,depth:Number(e.target.value)})});
     r.getElementById("collect").addEventListener("click",()=>this.commit({...this.value,samples:[...this.value.samples,this.value.depth].slice(-5)}));
     r.getElementById("clear").addEventListener("click",()=>this.commit({...this.value,samples:[]}));
   }
