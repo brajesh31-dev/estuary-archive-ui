@@ -53,7 +53,7 @@ The scope is deliberately browser-local and fictional. Estuary does not receive 
 | npm.js candidate scopes | Personal `@brajesh31/estuary-archive-ui` and organization `@brajesh31-dev/estuary-archive-ui`. Owner scope and baseline code-only dry runs have been verified; actual public publishing still requires the separate authorized 2FA step. Do not assume these npm packages are presently public. |
 | jsDelivr | All 14 immutable GitHub-source module URLs at the baseline commit were verified byte-for-byte. This does not depend on an npm publication. |
 
-See [versioning and distribution](docs/distribution.md) for installation channels and the difference between source, gallery, staged archives and actual package publication. The GitHub repository remains the source of truth for code and verified run history.
+See [versioning and distribution](docs/distribution.md) for installation channels and the difference between source, gallery, staged archives and actual package publication. The [delivery matrix](docs/delivery-matrix.md) lists the umbrella package and all 14 independent component package names, release tags and immutable CDN links; proposed package versions are not claimed live. The GitHub repository remains the source of truth for code and verified run history.
 
 ## Interactive component inventory
 
