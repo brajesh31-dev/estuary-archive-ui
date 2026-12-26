@@ -47,6 +47,14 @@
     "./sediment-strata": {
       "types": "./components/sediment-strata/index.d.ts",
       "import": "./components/sediment-strata/index.js"
+    },
+    "./beacon-sequence": {
+      "types": "./components/beacon-sequence/index.d.ts",
+      "import": "./components/beacon-sequence/index.js"
+    },
+    "./ledger-seal": {
+      "types": "./components/ledger-seal/index.d.ts",
+      "import": "./components/ledger-seal/index.js"
     }
   },
   "license": "MIT",
