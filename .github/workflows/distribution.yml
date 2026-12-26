@@ -1,0 +1,24 @@
+name: Verify npm and GitHub package archives
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: estuary-distribution-integrity
+  cancel-in-progress: true
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify standalone inventory
+        run: node tools/verify.mjs
+      - name: Verify 3 independent scoped package variants without publishing
+        run: node tools/check-distribution.mjs "$GITHUB_SHA"
