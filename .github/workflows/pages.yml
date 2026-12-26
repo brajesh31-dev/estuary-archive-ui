@@ -1,0 +1,41 @@
+name: Check and deploy field archive
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: node tools/verify.mjs
+      - run: npm install --prefix /tmp/estuary-test --ignore-scripts --no-audit --no-fund playwright@1.56.0
+      - run: /tmp/estuary-test/node_modules/.bin/playwright install --only-shell chromium
+      - run: NODE_PATH=/tmp/estuary-test/node_modules node tools/browser-test.cjs
+      - run: |
+          mkdir -p _site
+          cp index.html gallery.css _site/
+          cp -r components media _site/
+          cp robots.txt sitemap.xml _site/
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: _site
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
