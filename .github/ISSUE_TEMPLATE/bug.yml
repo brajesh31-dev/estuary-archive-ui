@@ -5,18 +5,34 @@ body:
   - type: input
     id: instrument
     attributes:
-      label: Instrument and commit/version
+      label: Instrument tag and exact commit/package version
+      placeholder: ea-survey-brush / verified revision
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Reproduction steps, expected result and observed result
+      label: Reproduction steps and initial value
+      description: Use a standalone module or exact released version and provide a minimal fictional-value reproduction.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Expected normalized state, actual result and relevant error
+      description: Show actual state or interaction evidence, not only a decorative screenshot.
     validations:
       required: true
   - type: input
     id: environment
     attributes:
-      label: Browser, viewport and reduced-motion setting
+      label: Browser/version, viewport, input method and reduced-motion setting
     validations:
       required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope and privacy
+      options:
+        - label: I have checked the component API and provided only non-sensitive fictional input data.
+          required: true
