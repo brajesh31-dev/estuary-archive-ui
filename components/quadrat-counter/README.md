@@ -36,7 +36,7 @@ The existing public GitHub Packages v0.1.0 release contains the first three veri
 
 | Field | Type | Domain / semantics | Default |
 |---|---|---|---|
-| `cells` | `('empty'|'algae'|'shell'|'stone')[]` | Exactly16 row-major classifications | 16 empty cells |
+| `cells` | `('empty'\|'algae'\|'shell'\|'stone')[]` | Exactly16 row-major classifications | 16 empty cells |
 
 ```json
 {"cells":["empty","empty","empty","empty","empty","empty","empty","empty","empty","empty","empty","empty","empty","empty","empty","empty"]}
