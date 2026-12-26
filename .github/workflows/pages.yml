@@ -5,8 +5,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -18,7 +16,8 @@ jobs:
         with:
           persist-credentials: false
       - run: node tools/verify.mjs
-      - run: npm install --prefix /tmp/estuary-test --ignore-scripts --no-audit --no-fund playwright@1.56.0
+      - run: npm install --prefix /tmp/estuary-test --ignore-scripts --no-audit --no-fund playwright@1.56.0 typescript@5.9.3
+      - run: /tmp/estuary-test/node_modules/.bin/tsc --noEmit --strict --lib ES2022,DOM components/*/index.d.ts
       - run: /tmp/estuary-test/node_modules/.bin/playwright install --only-shell chromium
       - run: NODE_PATH=/tmp/estuary-test/node_modules node tools/browser-test.cjs
       - run: |
@@ -31,6 +30,10 @@ jobs:
           path: _site
   deploy:
     needs: verify
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
