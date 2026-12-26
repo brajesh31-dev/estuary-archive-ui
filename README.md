@@ -14,6 +14,19 @@ Development target: **99 distinct instruments**, chosen randomly once from 30–
 <ea-tide-plot name="observation"></ea-tide-plot>
 ```
 
+## Implemented source controls
+
+| Instrument | Actual state and operation | Module |
+| --- | --- | --- |
+| Tide plot | Synthetic observation hour and tidal amplitude alter the waveform and reading. | [Standalone module](components/tide-plot/) |
+| Depth sampler | Lower an animated sample bottle and store a short rolling depth log. | [Standalone module](components/depth-sampler/) |
+| Transect picker | Select ordered stations to redraw a route. | [Standalone module](components/transect-picker/) |
+| Survey brush | Directly drag two chart handles; bounds, interval length and mean update together. | [Standalone module](components/survey-brush/) |
+| Specimen carousel | Rotate a sample wheel, choose a specimen and seal/unseal the classification. | [Standalone module](components/specimen-carousel/) |
+| Current vane | Directly drag a polar vector, updating its bearing, length and flow movement. | [Standalone module](components/current-vane/) |
+
+The source registry contains six controls. Each runtime module is one independent file with its own styles and geometry, no downloads or shared JavaScript. The live gallery is deployed only after hosted verification. Package releases are code-only previews of the implemented inventory, not completed 99-instrument releases.
+
 ## Repository journey
 1. Validate each instrument in isolation and on the gallery.
 2. Preserve independently meaningful controls; never clone recolors merely to meet the target.
