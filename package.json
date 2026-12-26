@@ -55,6 +55,14 @@
     "./ledger-seal": {
       "types": "./components/ledger-seal/index.d.ts",
       "import": "./components/ledger-seal/index.js"
+    },
+    "./quadrat-counter": {
+      "types": "./components/quadrat-counter/index.d.ts",
+      "import": "./components/quadrat-counter/index.js"
+    },
+    "./station-comparator": {
+      "types": "./components/station-comparator/index.d.ts",
+      "import": "./components/station-comparator/index.js"
     }
   },
   "license": "MIT",
