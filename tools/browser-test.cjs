@@ -9,7 +9,7 @@ const {chromium}=require('playwright'); const assert=require('node:assert/strict
    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:width===320?"reduce":"no-preference"});
    const errors=[];page.on("pageerror",error=>errors.push(String(error)));
    await page.goto("http://127.0.0.1:8849/");
-   await page.waitForFunction(()=>['ea-tide-plot','ea-depth-sampler','ea-transect-picker','ea-survey-brush','ea-specimen-carousel','ea-current-vane','ea-sample-divider','ea-sediment-strata','ea-beacon-sequence','ea-ledger-seal'].every(tag=>customElements.get(tag)));
+   await page.waitForFunction(()=>['ea-tide-plot','ea-depth-sampler','ea-transect-picker','ea-survey-brush','ea-specimen-carousel','ea-current-vane','ea-sample-divider','ea-sediment-strata','ea-beacon-sequence','ea-ledger-seal','ea-quadrat-counter','ea-station-comparator'].every(tag=>customElements.get(tag)));
    await page.waitForFunction(()=>document.querySelector("img").complete&&document.querySelector("img").naturalWidth>0);
    assert.equal(await page.locator("img").evaluate(el=>el.complete&&el.naturalWidth>0),true);
    const tide=page.locator("ea-tide-plot");const wave=tide.locator("#wave");
@@ -123,21 +123,46 @@ const {chromium}=require('playwright'); const assert=require('node:assert/strict
    await seal.getByRole("button",{name:"Review seal",exact:true}).click();
    await seal.getByRole("button",{name:"Confirm seal",exact:true}).click();
    assert.equal(await seal.evaluate(el=>el.value),true);
+
+   // Spatial classification is an actual sixteen-cell dataset with derived counts and coverage.
+   const quadrat=page.locator("ea-quadrat-counter");
+   await quadrat.getByRole("button",{name:"Cell 1: empty. Mark as algae.",exact:true}).click();
+   assert.equal((await quadrat.evaluate(el=>el.value.cells))[0],"algae");
+   assert.equal(await quadrat.locator("#algae-count").innerText(),"1");
+   await quadrat.getByRole("button",{name:"Shell",exact:true}).click();
+   await quadrat.getByRole("button",{name:"Cell 2: empty. Mark as shell.",exact:true}).click();
+   assert.equal((await quadrat.evaluate(el=>el.value.cells))[1],"shell");
+   assert.equal(await quadrat.locator("#coverage").innerText(),"13%");
+   await quadrat.getByRole("button",{name:"Erase",exact:true}).click();
+   await quadrat.getByRole("button",{name:"Cell 1: algae. Mark as empty.",exact:true}).click();
+   assert.equal(await quadrat.locator("#algae-count").innerText(),"0");
+   assert.equal(await quadrat.locator("#shell-count").innerText(),"1");
+   await quadrat.getByRole("button",{name:"Clear quadrat"}).click();
+   assert.equal(await quadrat.locator("#coverage").innerText(),"0%");
+   // Independent station selectors and swap update actual selected keys and signed deltas.
+   const comparator=page.locator("ea-station-comparator");
+   await comparator.getByLabel("Reference A").selectOption("marsh");
+   assert.deepEqual(await comparator.evaluate(el=>el.value),{left:"marsh",right:"shelf"});
+   assert.equal(await comparator.locator("#delta-temperature").innerText(),"-4.1");
+   assert.equal(await comparator.locator("#left-temperature").innerText(),"17.3 °C");
+   await comparator.getByRole("button",{name:"Swap stations A ⇄ B",exact:true}).click();
+   assert.deepEqual(await comparator.evaluate(el=>el.value),{left:"shelf",right:"marsh"});
+   assert.equal(await comparator.locator("#delta-temperature").innerText(),"+4.1");
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    assert.deepEqual(errors,[]);
    await page.close();
   }
   let page=await browser.newPage();
-  for(const [slug,tag,val] of [["tide-plot","ea-tide-plot",{hour:6,range:2.4}],["depth-sampler","ea-depth-sampler",{depth:25,samples:[]}],["transect-picker","ea-transect-picker",{stations:[]}],["survey-brush","ea-survey-brush",{start:3,end:9}],["specimen-carousel","ea-specimen-carousel",{selected:"silt",locked:false}],["current-vane","ea-current-vane",{bearing:45,speed:1.5}],["sample-divider","ea-sample-divider",{field:40,lab:40,archive:20}],["sediment-strata","ea-sediment-strata",{order:["silt","sand","shell","peat"]}],["beacon-sequence","ea-beacon-sequence",{pattern:[true,false,false,true,false,false,false,false],interval:450}],["ledger-seal","ea-ledger-seal",false]]) {
+  for(const [slug,tag,val] of [["tide-plot","ea-tide-plot",{hour:6,range:2.4}],["depth-sampler","ea-depth-sampler",{depth:25,samples:[]}],["transect-picker","ea-transect-picker",{stations:[]}],["survey-brush","ea-survey-brush",{start:3,end:9}],["specimen-carousel","ea-specimen-carousel",{selected:"silt",locked:false}],["current-vane","ea-current-vane",{bearing:45,speed:1.5}],["sample-divider","ea-sample-divider",{field:40,lab:40,archive:20}],["sediment-strata","ea-sediment-strata",{order:["silt","sand","shell","peat"]}],["beacon-sequence","ea-beacon-sequence",{pattern:[true,false,false,true,false,false,false,false],interval:450}],["ledger-seal","ea-ledger-seal",false],["quadrat-counter","ea-quadrat-counter",{cells:Array(16).fill("empty")}],["station-comparator","ea-station-comparator",{left:"mudflat",right:"shelf"}]]) {
    await page.goto("http://127.0.0.1:8849/components/"+slug+"/demo.html");
    await page.waitForFunction(tag=>!!customElements.get(tag),tag);
    assert.deepEqual(await page.locator(tag).evaluate(el=>el.value),val);
    assert.deepEqual(await page.locator("form").evaluate(form=>JSON.parse(new FormData(form).get("control"))),val);
-   await page.locator(tag).evaluate((el,tag)=>{el.value=tag==="ea-tide-plot"?{hour:0,range:1}:tag==="ea-depth-sampler"?{depth:60,samples:[30]}:tag==="ea-transect-picker"?{stations:["D"]}:tag==="ea-survey-brush"?{start:2,end:10}:tag==="ea-specimen-carousel"?{selected:"algae",locked:true}:tag==="ea-current-vane"?{bearing:270,speed:3}:tag==="ea-sample-divider"?{field:20,lab:60,archive:20}:tag==="ea-sediment-strata"?{order:["peat"]}:tag==="ea-beacon-sequence"?{pattern:[true,true],interval:800}:true},tag);
+   await page.locator(tag).evaluate((el,tag)=>{el.value=tag==="ea-tide-plot"?{hour:0,range:1}:tag==="ea-depth-sampler"?{depth:60,samples:[30]}:tag==="ea-transect-picker"?{stations:["D"]}:tag==="ea-survey-brush"?{start:2,end:10}:tag==="ea-specimen-carousel"?{selected:"algae",locked:true}:tag==="ea-current-vane"?{bearing:270,speed:3}:tag==="ea-sample-divider"?{field:20,lab:60,archive:20}:tag==="ea-sediment-strata"?{order:["peat"]}:tag==="ea-beacon-sequence"?{pattern:[true,true],interval:800}:tag==="ea-ledger-seal"?true:tag==="ea-quadrat-counter"?{cells:["algae"]}:{left:"marsh",right:"channel"}},tag);
    await page.getByRole("button",{name:"Reset form"}).click();
    assert.deepEqual(await page.locator(tag).evaluate(el=>el.value),val);
    // Independent instance must not mirror the first element's mutable state.
-   await page.locator(tag).evaluate(el=>{const other=document.createElement(el.localName);el.after(other);other.value=el.localName==="ea-survey-brush"?{start:0,end:1}:el.localName==="ea-specimen-carousel"?{selected:"sand",locked:true}:el.localName==="ea-current-vane"?{bearing:180,speed:3}:el.localName==="ea-transect-picker"?{stations:["B"]}:el.localName==="ea-tide-plot"?{hour:0,range:1}:el.localName==="ea-sample-divider"?{field:20,lab:60,archive:20}:el.localName==="ea-sediment-strata"?{order:["peat"]}:el.localName==="ea-beacon-sequence"?{pattern:[true,true],interval:800}:el.localName==="ea-ledger-seal"?true:{depth:55,samples:[5]}});
+   await page.locator(tag).evaluate(el=>{const other=document.createElement(el.localName);el.after(other);other.value=el.localName==="ea-survey-brush"?{start:0,end:1}:el.localName==="ea-specimen-carousel"?{selected:"sand",locked:true}:el.localName==="ea-current-vane"?{bearing:180,speed:3}:el.localName==="ea-transect-picker"?{stations:["B"]}:el.localName==="ea-tide-plot"?{hour:0,range:1}:el.localName==="ea-sample-divider"?{field:20,lab:60,archive:20}:el.localName==="ea-sediment-strata"?{order:["peat"]}:el.localName==="ea-beacon-sequence"?{pattern:[true,true],interval:800}:el.localName==="ea-ledger-seal"?true:el.localName==="ea-quadrat-counter"?{cells:["algae"]}:el.localName==="ea-station-comparator"?{left:"marsh",right:"channel"}:{depth:55,samples:[5]}});
    assert.deepEqual(await page.locator(tag).first().evaluate(el=>el.value),val);
    await page.locator(tag).first().evaluate(el=>{el.setAttribute("disabled","")});
    assert.equal(await page.locator("form").evaluate(form=>new FormData(form).get("control")),null);
