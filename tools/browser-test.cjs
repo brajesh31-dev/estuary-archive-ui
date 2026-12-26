@@ -9,7 +9,7 @@ const {chromium}=require('playwright'); const assert=require('node:assert/strict
    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:width===320?"reduce":"no-preference"});
    const errors=[];page.on("pageerror",error=>errors.push(String(error)));
    await page.goto("http://127.0.0.1:8849/");
-   await page.waitForFunction(()=>['ea-tide-plot','ea-depth-sampler','ea-transect-picker','ea-survey-brush','ea-specimen-carousel','ea-current-vane','ea-sample-divider','ea-sediment-strata'].every(tag=>customElements.get(tag)));
+   await page.waitForFunction(()=>['ea-tide-plot','ea-depth-sampler','ea-transect-picker','ea-survey-brush','ea-specimen-carousel','ea-current-vane','ea-sample-divider','ea-sediment-strata','ea-beacon-sequence','ea-ledger-seal'].every(tag=>customElements.get(tag)));
    await page.waitForFunction(()=>document.querySelector("img").complete&&document.querySelector("img").naturalWidth>0);
    assert.equal(await page.locator("img").evaluate(el=>el.complete&&el.naturalWidth>0),true);
    const tide=page.locator("ea-tide-plot");const wave=tide.locator("#wave");
@@ -96,21 +96,48 @@ const {chromium}=require('playwright'); const assert=require('node:assert/strict
    assert.equal(await strata.getByText("Fine silt · 22–48cm",{exact:true}).count(),1);
    await strata.getByRole("button",{name:"Restore natural order"}).click();
    assert.deepEqual(await strata.evaluate(el=>el.value.order),["silt","sand","shell","peat"]);
+
+   // Local light sequence uses the selected frames, and stopping removes timer-driven display state.
+   const beacon=page.locator("ea-beacon-sequence");
+   await beacon.getByRole("button",{name:"Frame 3 light",exact:true}).click();
+   assert.deepEqual((await beacon.evaluate(el=>el.value)).pattern,[true,false,true,true,false,false,false,false]);
+   await beacon.getByRole("slider",{name:"Frame interval",exact:true}).press("ArrowRight");
+   assert.equal((await beacon.evaluate(el=>el.value)).interval,500);
+   await beacon.getByRole("button",{name:"Preview sequence",exact:true}).click();
+   assert.equal(await beacon.locator("#station").evaluate(el=>el.classList.contains("lit")),true);
+   await page.waitForFunction(()=>{const r=document.querySelector("ea-beacon-sequence").shadowRoot;return r.getElementById("monitor").textContent==="FRAME / 2"&&!r.getElementById("station").classList.contains("lit")});
+   await beacon.getByRole("button",{name:"Pause preview",exact:true}).click();
+   assert.equal(await beacon.locator("#monitor").innerText(),"FRAME / —");
+   assert.equal(await beacon.locator("#station").evaluate(el=>el.classList.contains("lit")),false);
+   // Hold-to-seal commits only after real duration. A short hold cancels; the explicit review route is keyboard-friendly.
+   const seal=page.locator("ea-ledger-seal"),hold=seal.getByRole("button",{name:"Hold to seal ledger",exact:true});
+   await hold.scrollIntoViewIfNeeded();const holdBox=await hold.boundingBox(),hx=holdBox.x+holdBox.width/2,hy=holdBox.y+holdBox.height/2;
+   await page.mouse.move(hx,hy);await page.mouse.down();await page.waitForTimeout(180);await page.mouse.up();
+   assert.equal(await seal.evaluate(el=>el.value),false);
+   assert.equal(await seal.getByRole("progressbar").getAttribute("aria-valuenow"),"0");
+   await page.mouse.move(hx,hy);await page.mouse.down();await page.waitForTimeout(820);await page.mouse.up();
+   assert.equal(await seal.evaluate(el=>el.value),true);
+   assert.equal(await seal.locator("#stage").evaluate(el=>el.classList.contains("sealed")),true);
+   await seal.getByRole("button",{name:"Clear seal",exact:true}).click();
+   assert.equal(await seal.evaluate(el=>el.value),false);
+   await seal.getByRole("button",{name:"Review seal",exact:true}).click();
+   await seal.getByRole("button",{name:"Confirm seal",exact:true}).click();
+   assert.equal(await seal.evaluate(el=>el.value),true);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    assert.deepEqual(errors,[]);
    await page.close();
   }
   let page=await browser.newPage();
-  for(const [slug,tag,val] of [["tide-plot","ea-tide-plot",{hour:6,range:2.4}],["depth-sampler","ea-depth-sampler",{depth:25,samples:[]}],["transect-picker","ea-transect-picker",{stations:[]}],["survey-brush","ea-survey-brush",{start:3,end:9}],["specimen-carousel","ea-specimen-carousel",{selected:"silt",locked:false}],["current-vane","ea-current-vane",{bearing:45,speed:1.5}],["sample-divider","ea-sample-divider",{field:40,lab:40,archive:20}],["sediment-strata","ea-sediment-strata",{order:["silt","sand","shell","peat"]}]]) {
+  for(const [slug,tag,val] of [["tide-plot","ea-tide-plot",{hour:6,range:2.4}],["depth-sampler","ea-depth-sampler",{depth:25,samples:[]}],["transect-picker","ea-transect-picker",{stations:[]}],["survey-brush","ea-survey-brush",{start:3,end:9}],["specimen-carousel","ea-specimen-carousel",{selected:"silt",locked:false}],["current-vane","ea-current-vane",{bearing:45,speed:1.5}],["sample-divider","ea-sample-divider",{field:40,lab:40,archive:20}],["sediment-strata","ea-sediment-strata",{order:["silt","sand","shell","peat"]}],["beacon-sequence","ea-beacon-sequence",{pattern:[true,false,false,true,false,false,false,false],interval:450}],["ledger-seal","ea-ledger-seal",false]]) {
    await page.goto("http://127.0.0.1:8849/components/"+slug+"/demo.html");
    await page.waitForFunction(tag=>!!customElements.get(tag),tag);
    assert.deepEqual(await page.locator(tag).evaluate(el=>el.value),val);
    assert.deepEqual(await page.locator("form").evaluate(form=>JSON.parse(new FormData(form).get("control"))),val);
-   await page.locator(tag).evaluate((el,tag)=>{el.value=tag==="ea-tide-plot"?{hour:0,range:1}:tag==="ea-depth-sampler"?{depth:60,samples:[30]}:tag==="ea-transect-picker"?{stations:["D"]}:tag==="ea-survey-brush"?{start:2,end:10}:tag==="ea-specimen-carousel"?{selected:"algae",locked:true}:tag==="ea-current-vane"?{bearing:270,speed:3}:tag==="ea-sample-divider"?{field:20,lab:60,archive:20}:{order:["peat"]}},tag);
+   await page.locator(tag).evaluate((el,tag)=>{el.value=tag==="ea-tide-plot"?{hour:0,range:1}:tag==="ea-depth-sampler"?{depth:60,samples:[30]}:tag==="ea-transect-picker"?{stations:["D"]}:tag==="ea-survey-brush"?{start:2,end:10}:tag==="ea-specimen-carousel"?{selected:"algae",locked:true}:tag==="ea-current-vane"?{bearing:270,speed:3}:tag==="ea-sample-divider"?{field:20,lab:60,archive:20}:tag==="ea-sediment-strata"?{order:["peat"]}:tag==="ea-beacon-sequence"?{pattern:[true,true],interval:800}:true},tag);
    await page.getByRole("button",{name:"Reset form"}).click();
    assert.deepEqual(await page.locator(tag).evaluate(el=>el.value),val);
    // Independent instance must not mirror the first element's mutable state.
-   await page.locator(tag).evaluate(el=>{const other=document.createElement(el.localName);el.after(other);other.value=el.localName==="ea-survey-brush"?{start:0,end:1}:el.localName==="ea-specimen-carousel"?{selected:"sand",locked:true}:el.localName==="ea-current-vane"?{bearing:180,speed:3}:el.localName==="ea-transect-picker"?{stations:["B"]}:el.localName==="ea-tide-plot"?{hour:0,range:1}:el.localName==="ea-sample-divider"?{field:20,lab:60,archive:20}:el.localName==="ea-sediment-strata"?{order:["peat"]}:{depth:55,samples:[5]}});
+   await page.locator(tag).evaluate(el=>{const other=document.createElement(el.localName);el.after(other);other.value=el.localName==="ea-survey-brush"?{start:0,end:1}:el.localName==="ea-specimen-carousel"?{selected:"sand",locked:true}:el.localName==="ea-current-vane"?{bearing:180,speed:3}:el.localName==="ea-transect-picker"?{stations:["B"]}:el.localName==="ea-tide-plot"?{hour:0,range:1}:el.localName==="ea-sample-divider"?{field:20,lab:60,archive:20}:el.localName==="ea-sediment-strata"?{order:["peat"]}:el.localName==="ea-beacon-sequence"?{pattern:[true,true],interval:800}:el.localName==="ea-ledger-seal"?true:{depth:55,samples:[5]}});
    assert.deepEqual(await page.locator(tag).first().evaluate(el=>el.value),val);
    await page.locator(tag).first().evaluate(el=>{el.setAttribute("disabled","")});
    assert.equal(await page.locator("form").evaluate(form=>new FormData(form).get("control")),null);
