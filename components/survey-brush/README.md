@@ -1,0 +1,22 @@
+# Survey Brush
+
+Select an interval of the synthetic sediment-signal profile. Drag either brass chart handle or use labeled endpoint sliders. Endpoints are clamped to 0–12 km and cannot cross; the selected length and sampled mean are calculated from real state.
+
+## Integration
+
+Copy index.js only. The file holds all runtime styles, geometry, interaction and custom-element registration. No runtime dependencies, external images or stylesheet imports.
+
+```html
+<script type="module" src="index.js"></script>
+<form><ea-survey-brush start="3" end="9" name="control"></ea-survey-brush></form>
+```
+
+## Value contract
+
+The exported SurveyBrushValue interface describes the state: start: number; end: number; The getter produces a new object, and programmatic writes normalize invalid inputs without emitting user events. Native form values contain JSON. A disabled attribute or disabled fieldset suppresses interaction and makes the control absent from FormData. Reset restores declared initial attributes.
+
+User-driven changes emit bubbling input and change events, which are composed across the shadow boundary. Pointer-oriented controls emit input while tracking and change when the pointer gesture ends; keyboard operation is available through the native inputs/buttons. Reduced-motion users retain full state and control without decorative movement.
+
+## Test expectations
+
+Use the chart or animated instrument directly, verify actual value changes and corresponding geometry, check keyboard and form reset behavior, then verify a second instance remains independent. Browser checks include desktop, mobile and reduced motion. No real-world coastal measurements are represented.
