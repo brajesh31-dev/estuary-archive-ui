@@ -33,7 +33,7 @@ jobs:
           mkdir -p "$stage/components" "$stage/docs"
           cp README.md LICENSE "$stage/"
           cp docs/architecture.md "$stage/docs/"
-          for component in tide-plot depth-sampler transect-picker survey-brush specimen-carousel current-vane sample-divider sediment-strata beacon-sequence ledger-seal quadrat-counter station-comparator; do
+          for component in tide-plot depth-sampler transect-picker survey-brush specimen-carousel current-vane sample-divider sediment-strata beacon-sequence ledger-seal quadrat-counter station-comparator bubble-level field-timer; do
             mkdir -p "$stage/components/$component"
             cp "components/$component/index.js" "components/$component/index.d.ts" "components/$component/README.md" "$stage/components/$component/"
           done
@@ -42,7 +42,7 @@ jobs:
           bundle="$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-0.2.0.tgz"
           tar -tzf "$bundle" | sort > "$RUNNER_TEMP/pack-inventory.txt"
           cat "$RUNNER_TEMP/pack-inventory.txt"
-          test "$(wc -l < "$RUNNER_TEMP/pack-inventory.txt")" -eq 40
+          test "$(wc -l < "$RUNNER_TEMP/pack-inventory.txt")" -eq 46
           if grep -E '(^|/)(media|art|demo.html|index.html|gallery.css)(/|$)' "$RUNNER_TEMP/pack-inventory.txt"; then exit 1; fi
           test -f "$bundle"
       - name: Publish solely to GitHub Packages
@@ -55,4 +55,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v0.2.0 "$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-0.2.0.tgz" --target "$GITHUB_SHA" --prerelease --title "Estuary Archive UI 0.2.0 preview" --notes "Expanded verified preview: 12 standalone interactive instruments of the 99-instrument target. Code-only package archive included. Gallery illustration is separate and is not licensed under the code license. Data is synthetic and not for navigation."
+          gh release create v0.2.0 "$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-0.2.0.tgz" --target "$GITHUB_SHA" --prerelease --title "Estuary Archive UI 0.2.0 preview" --notes "Expanded verified preview: 14 standalone interactive instruments of the 99-instrument target. Code-only package archive included. Gallery illustration is separate and is not licensed under the code license. Data is synthetic and not for navigation."
