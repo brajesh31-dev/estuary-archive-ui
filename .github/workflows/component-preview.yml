@@ -1,0 +1,87 @@
+name: Publish individual verified original-code previews
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact verified main commit (40 hexadecimal characters)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: component-preview-publication
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      slugs: ${{ steps.inventory.outputs.slugs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Require exact verified source and Pages plus distribution integrity
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          for workflow in pages.yml distribution.yml premium-ci.yml; do
+            gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$EXPECTED_SHA&status=completed&per_page=20" | jq -e --arg sha "$EXPECTED_SHA" 'any(.workflow_runs[]; .head_sha==$sha and .conclusion=="success")'
+          done
+      - name: Verify actual source inventory
+        id: inventory
+        run: |
+          node tools/verify.mjs
+          node -e 'const assert=require("node:assert/strict"),m=require("./package.json");const s=Object.keys(m.exports).map(k=>k.slice(2));assert.equal(s.length,14);assert.ok(s.every(x=>/^[a-z0-9-]+$/.test(x)));console.log("slugs="+JSON.stringify(s))' >> "$GITHUB_OUTPUT"
+  component:
+    needs: inventory
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        slug: ${{ fromJSON(needs.inventory.outputs.slugs) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      packages: write
+    env:
+      SLUG: ${{ matrix.slug }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Assemble exact six-entry independent component archive
+        run: |
+          set -euo pipefail
+          node tools/assemble-component.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/component" brajesh31-dev github "$GITHUB_SHA" "$SLUG" > "$RUNNER_TEMP/release-evidence.json"
+          npm --cache "$RUNNER_TEMP/npm-cache" pack "$RUNNER_TEMP/component" --ignore-scripts --offline --pack-destination "$RUNNER_TEMP" --json > "$RUNNER_TEMP/npm-pack.json"
+          node - "$RUNNER_TEMP/component/package.json" "$RUNNER_TEMP/npm-pack.json" <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const m=JSON.parse(fs.readFileSync(process.argv[2])),p=JSON.parse(fs.readFileSync(process.argv[3]))[0];
+          assert.equal(m.name,'@brajesh31-dev/estuary-archive-ui-'+process.env.SLUG);
+          assert.equal(m.version,'0.2.0');assert.equal(m.publishConfig.registry,'https://npm.pkg.github.com');
+          assert.deepEqual(p.files.map(f=>f.path).sort(),['API.md','LICENSE','README.md','index.d.ts','index.js','package.json']);
+          assert.deepEqual(p.bundled,[]);assert.equal(p.entryCount,6);
+          JS
+          cd "$RUNNER_TEMP"
+          sha256sum "brajesh31-dev-estuary-archive-ui-$SLUG-0.2.0.tgz" > sha256.txt
+      - name: Publish independent original code to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s\n' '@brajesh31-dev:registry=https://npm.pkg.github.com' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$RUNNER_TEMP/estuary.npmrc"
+          npm --userconfig "$RUNNER_TEMP/estuary.npmrc" publish "$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-$SLUG-0.2.0.tgz" --registry=https://npm.pkg.github.com --ignore-scripts --tag preview
+      - name: Create independent component preview release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$SLUG-v0.2.0" "$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-$SLUG-0.2.0.tgz" "$RUNNER_TEMP/release-evidence.json" "$RUNNER_TEMP/sha256.txt" --target "$GITHUB_SHA" --prerelease --title "$SLUG | Estuary Archive UI 0.2.0 component preview" --notes "One independent original runtime and matching declaration from verified source; component documentation and MIT original-code license included. No gallery art or runtime dependencies. See exact source hashes in release-evidence.json. Synthetic local data, not for navigation. Companion umbrella preview v0.2.0."
