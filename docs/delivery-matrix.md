@@ -2,6 +2,13 @@
 
 This collection is delivered through intentionally separate runtime channels. A GitHub repository, live Pages site, public package in a GitHub registry, GitHub Release asset, CDN URL and a staged package on npm are distinct artifacts. Do not interchange their publication status.
 
+## Verified publication checkpoint — 26 December 2026
+
+- All [15 GitHub Releases](https://github.com/brajesh31-dev/estuary-archive-ui/releases) for v0.2.0 were created at the same exact release commit `3e27eef982ae196863b0cd3910ad903fe3972e95` and have three assets: registry tarball, source/archive evidence and SHA-256 checksum. The two workflows completed successfully: [umbrella](https://github.com/brajesh31-dev/estuary-archive-ui/actions/runs/51881376206) and [independent components](https://github.com/brajesh31-dev/estuary-archive-ui/actions/runs/51881478082).
+- [15 public GitHub Packages](https://github.com/brajesh31-dev?tab=packages&repo_name=estuary-archive-ui) verified from GitHub's public-visibility package filter: one umbrella and fourteen individual package names; code-only archives with original software and developer documentation.
+- npm stage listings verified 30 submitted v0.2.0 previews, 15 per scope, by exact name/version and tarball hash at npm source `daab2d53bc6e77d6bfe8777e98d846ad5107a60f`. Registry validation and the separate owner approval determine public npm availability. No npm-backed CDN or final npm publication is claimed on this evidence.
+- All 14 exact immutable GitHub CDN runtime modules were checked byte-for-byte at the baseline and npm-stage source checkpoints. The sole source branch remains main; [Discussions](https://github.com/brajesh31-dev/estuary-archive-ui/discussions) is enabled.
+
 ## Current verified source inventory
 
 Fourteen original standalone native web controls are implemented at the source checkpoint used for the byte-verified CDN table below. The planned collection target of 99 is not a statement that all 99 controls are published. Each implemented control contains its own original vector rendering and scoped styles in one JavaScript runtime. Optional declaration and documentation files support integration but are not required at runtime.
@@ -66,7 +73,7 @@ Stage creation sends an exact version to npm for review. It may create a visible
 
 ## Install from the intended registry
 
-The existing publicly verified GitHub Packages release is available through the [package page](https://github.com/brajesh31-dev/estuary-archive-ui/pkgs/npm/estuary-archive-ui) and the [0.1.0 preview release](https://github.com/brajesh31-dev/estuary-archive-ui/releases/tag/v0.1.0). The new 0.2.0 archive targets the expanded fourteen-control inventory and is only usable from a registry after its actual publication.
+The initial [0.1.0 preview release](https://github.com/brajesh31-dev/estuary-archive-ui/releases/tag/v0.1.0) is preserved. The [public GitHub Packages umbrella](https://github.com/brajesh31-dev/estuary-archive-ui/pkgs/npm/estuary-archive-ui) v0.2.0 and [corresponding release](https://github.com/brajesh31-dev/estuary-archive-ui/releases/tag/v0.2.0) now contain all 14 controls. The npm stages are independent and not yet public versions.
 
 After the relevant npm staged version is approved, use the personal or organization package name:
 
@@ -103,7 +110,7 @@ For the formal staging flow see [npm staged publishing](https://docs.npmjs.com/s
 
 ## Independent component releases and registry packages
 
-The umbrella bundle and individual component bundles are separate deliverables. Each individual package contains one exact dependency-free runtime, its matching declaration, component README, API contract, original-code license and package manifest (six entries). It has a root import rather than an umbrella subpath. The planned package version is 0.2.0, preview; the independent GitHub release tags are distinct from umbrella v0.2.0. A tag or package name below is a target, not evidence of a completed publication.
+The umbrella bundle and individual component bundles are separate deliverables. Each individual package contains one exact dependency-free runtime, its matching declaration, component README, API contract, original-code license and package manifest (six entries). It has a root import rather than an umbrella subpath. All 14 independent GitHub package versions and release tags below were confirmed at 0.2.0 preview. Corresponding personal and organization npm versions were submitted to staging; do not mistake them for Public npm registry availability.
 
 | Control | Personal npm name | Organization npm / GitHub package name | Independent release tag |
 |---|---|---|---|
@@ -122,7 +129,7 @@ The umbrella bundle and individual component bundles are separate deliverables. 
 | Bubble Level | `@brajesh31/estuary-archive-ui-bubble-level` | `@brajesh31-dev/estuary-archive-ui-bubble-level` | `bubble-level-v0.2.0` |
 | Field Timer | `@brajesh31/estuary-archive-ui-field-timer` | `@brajesh31-dev/estuary-archive-ui-field-timer` | `field-timer-v0.2.0` |
 
-After the exact relevant package is available, select the corresponding registry and install the one module, without needing the umbrella:
+GitHub Packages versions are available now; once the exact npm staged package is separately approved, select the corresponding registry and install the one module, without needing the umbrella:
 
 ```sh
 npm install --registry https://registry.npmjs.org @brajesh31/estuary-archive-ui-tide-plot@0.2.0
