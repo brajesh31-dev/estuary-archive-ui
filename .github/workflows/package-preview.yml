@@ -1,9 +1,13 @@
-name: Publish verified code-only preview
+name: Publish verified original-code preview
 on:
   workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact verified main commit (40 hexadecimal characters)
+        required: true
+        type: string
 permissions:
-  contents: write
-  packages: write
+  contents: read
 concurrency:
   group: code-preview-publication
   cancel-in-progress: false
@@ -11,10 +15,26 @@ jobs:
   preview:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      packages: write
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Require exact already-verified Pages source
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs?head_sha=$EXPECTED_SHA&status=completed&per_page=20" | jq -e --arg sha "$EXPECTED_SHA" 'any(.workflow_runs[]; .head_sha==$sha and .conclusion=="success")'
       - name: Verify original standalone modules
         run: node tools/verify.mjs
       - name: Install pinned test tooling
@@ -25,34 +45,37 @@ jobs:
           NODE_PATH=/tmp/estuary-preview-test/node_modules node tools/browser-test.cjs
       - name: Check declarations
         run: /tmp/estuary-preview-test/node_modules/.bin/tsc --noEmit --strict --lib ES2022,DOM components/*/index.d.ts
-      - name: Assemble strict code-only package
+      - name: Assemble and validate exact code-only preview
         shell: bash
         run: |
           set -euo pipefail
           stage="$RUNNER_TEMP/estuary-package"
-          mkdir -p "$stage/components" "$stage/docs"
-          cp README.md LICENSE "$stage/"
-          cp docs/architecture.md "$stage/docs/"
-          for component in tide-plot depth-sampler transect-picker survey-brush specimen-carousel current-vane sample-divider sediment-strata beacon-sequence ledger-seal quadrat-counter station-comparator bubble-level field-timer; do
-            mkdir -p "$stage/components/$component"
-            cp "components/$component/index.js" "components/$component/index.d.ts" "components/$component/README.md" "$stage/components/$component/"
-          done
-          STAGE="$stage" node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs";const manifest=JSON.parse(readFileSync("package.json","utf8"));if(!manifest.private||manifest.publishConfig.registry!=="https://npm.pkg.github.com")throw Error("Unexpected developer manifest");manifest.private=false;writeFileSync(process.env.STAGE+"/package.json",JSON.stringify(manifest,null,2)+"\n")'
-          npm --cache "$RUNNER_TEMP/npm-cache" pack "$stage" --ignore-scripts --offline --pack-destination "$RUNNER_TEMP"
+          node tools/assemble-publish.mjs "$GITHUB_WORKSPACE" "$stage" brajesh31-dev github "$GITHUB_SHA" > "$RUNNER_TEMP/release-evidence.json"
+          npm --cache "$RUNNER_TEMP/npm-cache" pack "$stage" --ignore-scripts --offline --pack-destination "$RUNNER_TEMP" --json > "$RUNNER_TEMP/npm-pack.json"
+          node - "$stage/package.json" "$RUNNER_TEMP/npm-pack.json" <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const manifest=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),pack=JSON.parse(fs.readFileSync(process.argv[3],'utf8'))[0];
+          assert.equal(manifest.name,'@brajesh31-dev/estuary-archive-ui');
+          assert.equal(manifest.version,'0.2.0');
+          assert.equal(manifest.publishConfig.registry,'https://npm.pkg.github.com');
+          assert.equal(Object.keys(manifest.exports).length,14);
+          assert.equal(Object.keys(manifest.dependencies??{}).length,0);
+          const expected=[...manifest.files,'package.json'].sort();
+          assert.deepEqual(pack.files.map(x=>x.path).sort(),expected);
+          assert.ok(pack.files.every(x=>/^(LICENSE|README\.md|package\.json|SECURITY\.md|CONTRIBUTING\.md|SUPPORT\.md|CODE_OF_CONDUCT\.md|CHANGELOG\.md|docs\/[a-zA-Z0-9._-]+\.md|components\/[a-z0-9-]+\/(?:README\.md|API\.md|USAGE\.md|EXAMPLES\.md|ACCESSIBILITY\.md|TESTING\.md|MAKING-OF\.md|index\.js|index\.d\.ts))$/.test(x.path)));
+          console.log('Verified exact code and text documentation inventory:',pack.entryCount);
+          JS
           bundle="$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-0.2.0.tgz"
-          tar -tzf "$bundle" | sort > "$RUNNER_TEMP/pack-inventory.txt"
-          cat "$RUNNER_TEMP/pack-inventory.txt"
-          test "$(wc -l < "$RUNNER_TEMP/pack-inventory.txt")" -eq 46
-          if grep -E '(^|/)(media|art|demo.html|index.html|gallery.css)(/|$)' "$RUNNER_TEMP/pack-inventory.txt"; then exit 1; fi
           test -f "$bundle"
+          sha256sum "$bundle" > "$RUNNER_TEMP/sha256.txt"
       - name: Publish solely to GitHub Packages
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           printf '%s\n' '@brajesh31-dev:registry=https://npm.pkg.github.com' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$RUNNER_TEMP/estuary.npmrc"
-          npm --userconfig "$RUNNER_TEMP/estuary.npmrc" publish "$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-0.2.0.tgz" --registry=https://npm.pkg.github.com --ignore-scripts
+          npm --userconfig "$RUNNER_TEMP/estuary.npmrc" publish "$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-0.2.0.tgz" --registry=https://npm.pkg.github.com --ignore-scripts --tag preview
       - name: Create explicitly labelled preview release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v0.2.0 "$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-0.2.0.tgz" --target "$GITHUB_SHA" --prerelease --title "Estuary Archive UI 0.2.0 preview" --notes "Expanded verified preview: 14 standalone interactive instruments of the 99-instrument target. Code-only package archive included. Gallery illustration is separate and is not licensed under the code license. Data is synthetic and not for navigation."
+          gh release create v0.2.0 "$RUNNER_TEMP/brajesh31-dev-estuary-archive-ui-0.2.0.tgz" "$RUNNER_TEMP/release-evidence.json" "$RUNNER_TEMP/sha256.txt" --target "$GITHUB_SHA" --prerelease --title "Estuary Archive UI 0.2.0 preview" --notes "Verified preview: 14 standalone interactive instruments of the 99-instrument target. Original-code-only registry archive, optional typed declarations and deep developer guides. Source and archive hash inventory included. Gallery imagery omitted from archive. Synthetic local data, not for navigation."
