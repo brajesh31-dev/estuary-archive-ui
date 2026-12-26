@@ -11,6 +11,20 @@ Copy index.js only. The file holds all runtime styles, geometry, interaction and
 <form><ea-survey-brush start="3" end="9" name="control"></ea-survey-brush></form>
 ```
 
+## Code-only package installation
+
+After the 0.2.0 preview has passed its verified GitHub publication, use the GitHub Packages registry (not public npm):
+
+```sh
+npm install --registry https://npm.pkg.github.com @brajesh31-dev/estuary-archive-ui@0.2.0
+```
+
+```js
+import "@brajesh31-dev/estuary-archive-ui/survey-brush";
+```
+
+GitHub Packages may require an authenticated npm client with read:packages access. The direct module remains usable without a registry or bundler.
+
 ## Value contract
 
 The exported SurveyBrushValue interface describes the state: start: number; end: number; The getter produces a new object, and programmatic writes normalize invalid inputs without emitting user events. Native form values contain JSON. A disabled attribute or disabled fieldset suppresses interaction and makes the control absent from FormData. Reset restores declared initial attributes.
