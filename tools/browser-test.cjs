@@ -9,7 +9,7 @@ const {chromium}=require('playwright'); const assert=require('node:assert/strict
    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:width===320?"reduce":"no-preference"});
    const errors=[];page.on("pageerror",error=>errors.push(String(error)));
    await page.goto("http://127.0.0.1:8849/");
-   await page.waitForFunction(()=>['ea-tide-plot','ea-depth-sampler','ea-transect-picker'].every(tag=>customElements.get(tag)));
+   await page.waitForFunction(()=>['ea-tide-plot','ea-depth-sampler','ea-transect-picker','ea-survey-brush','ea-specimen-carousel','ea-current-vane'].every(tag=>customElements.get(tag)));
    await page.waitForFunction(()=>document.querySelector("img").complete&&document.querySelector("img").naturalWidth>0);
    assert.equal(await page.locator("img").evaluate(el=>el.complete&&el.naturalWidth>0),true);
    const tide=page.locator("ea-tide-plot");const wave=tide.locator("#wave");
@@ -34,21 +34,65 @@ const {chromium}=require('playwright'); const assert=require('node:assert/strict
    assert.equal(await route.locator("#route").getAttribute("points"),"190,109 43,115");
    await route.getByRole("button",{name:"Map station C, Channel"}).click();
    assert.deepEqual(await route.evaluate(el=>el.value.stations),["A"]);
+
+   // Direct chart drag changes one endpoint, and the opposite endpoint cannot be crossed.
+   const brush=page.locator("ea-survey-brush"),profile=brush.locator("svg"),windowRect=brush.locator("#window");
+   const originalMean=await brush.locator("#mean").innerText();
+   await profile.scrollIntoViewIfNeeded();const profileBox=await profile.boundingBox();
+   const px=v=>profileBox.x+(22+v/12*276)/320*profileBox.width,py=profileBox.y+profileBox.height*.48;
+   await page.mouse.move(px(3),py);await page.mouse.down();await page.mouse.move(px(5),py,{steps:5});await page.mouse.up();
+   assert.deepEqual(await brush.evaluate(el=>el.value),{start:5,end:9});
+   assert.equal(await windowRect.getAttribute("width"),"92");
+   assert.notEqual(await brush.locator("#mean").innerText(),originalMean);
+   await brush.getByRole("slider",{name:"Start endpoint",exact:true}).press("End");
+   assert.deepEqual(await brush.evaluate(el=>el.value),{start:9,end:9});
+   await brush.getByRole("slider",{name:"End endpoint",exact:true}).press("ArrowRight");
+   assert.deepEqual(await brush.evaluate(el=>el.value),{start:9,end:9.5});
+   // A keyed wheel rotation is genuine state; sealing prevents all selection operations.
+   const carousel=page.locator("ea-specimen-carousel"),next=carousel.getByRole("button",{name:"Next specimen"});
+   await next.click();
+   assert.deepEqual(await carousel.evaluate(el=>el.value),{selected:"sand",locked:false});
+   assert.equal(await carousel.locator("#stage").evaluate(el=>el.style.getPropertyValue("--rotation")),"-90deg");
+   await carousel.getByRole("button",{name:"Seal selection"}).click();
+   assert.deepEqual(await carousel.evaluate(el=>el.value),{selected:"sand",locked:true});
+   assert.equal(await next.isDisabled(),true);
+   assert.equal(await carousel.getByRole("button",{name:"Shell",exact:true}).isDisabled(),true);
+   await carousel.getByRole("button",{name:"Unseal selection"}).click();
+   await carousel.getByRole("button",{name:"Shell",exact:true}).click();
+   assert.deepEqual(await carousel.evaluate(el=>el.value),{selected:"shell",locked:false});
+   // Polar pointer setting and native increment must both update vector and flow.
+   const vane=page.locator("ea-current-vane"),rose=vane.locator("svg");
+   await rose.scrollIntoViewIfNeeded();const box=await rose.boundingBox();
+   const vx=v=>box.x+v/320*box.width,vy=v=>box.y+v/194*box.height;
+   await page.mouse.move(vx(160),vy(97));await page.mouse.down();await page.mouse.move(vx(196),vy(97),{steps:5});await page.mouse.up();
+   const vector=await vane.evaluate(el=>el.value);
+   assert.equal(Math.abs(vector.bearing-90)<=2,true);
+   assert.equal(Math.abs(vector.speed-2)<=.1,true);
+   assert.equal(Number(await vane.locator("#tip").getAttribute("cx"))>190,true);
+   await vane.getByRole("slider",{name:"Current speed",exact:true}).press("ArrowRight");
+   assert.equal((await vane.evaluate(el=>el.value)).speed,Math.round((vector.speed+.1)*10)/10);
+   await vane.getByRole("button",{name:"Still water (zero speed)"}).click();
+   assert.equal((await vane.evaluate(el=>el.value)).speed,0);
+   assert.equal(await rose.evaluate(el=>el.classList.contains("stilled")),true);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    assert.deepEqual(errors,[]);
    await page.close();
   }
   let page=await browser.newPage();
-  for(const [slug,tag,val] of [["tide-plot","ea-tide-plot",{hour:6,range:2.4}],["depth-sampler","ea-depth-sampler",{depth:25,samples:[]}],["transect-picker","ea-transect-picker",{stations:[]}]]) {
+  for(const [slug,tag,val] of [["tide-plot","ea-tide-plot",{hour:6,range:2.4}],["depth-sampler","ea-depth-sampler",{depth:25,samples:[]}],["transect-picker","ea-transect-picker",{stations:[]}],["survey-brush","ea-survey-brush",{start:3,end:9}],["specimen-carousel","ea-specimen-carousel",{selected:"silt",locked:false}],["current-vane","ea-current-vane",{bearing:45,speed:1.5}]]) {
    await page.goto("http://127.0.0.1:8849/components/"+slug+"/demo.html");
    await page.waitForFunction(tag=>!!customElements.get(tag),tag);
    assert.deepEqual(await page.locator(tag).evaluate(el=>el.value),val);
    assert.deepEqual(await page.locator("form").evaluate(form=>JSON.parse(new FormData(form).get("control"))),val);
-   await page.locator(tag).evaluate((el,tag)=>{el.value=tag==="ea-tide-plot"?{hour:0,range:1}:tag==="ea-depth-sampler"?{depth:60,samples:[30]}:{stations:["D"]}},tag);
+   await page.locator(tag).evaluate((el,tag)=>{el.value=tag==="ea-tide-plot"?{hour:0,range:1}:tag==="ea-depth-sampler"?{depth:60,samples:[30]}:tag==="ea-transect-picker"?{stations:["D"]}:tag==="ea-survey-brush"?{start:2,end:10}:tag==="ea-specimen-carousel"?{selected:"algae",locked:true}:{bearing:270,speed:3}},tag);
    await page.getByRole("button",{name:"Reset form"}).click();
    assert.deepEqual(await page.locator(tag).evaluate(el=>el.value),val);
-   await page.locator(tag).evaluate(el=>{el.setAttribute("disabled","")});
+   // Independent instance must not mirror the first element's mutable state.
+   await page.locator(tag).evaluate(el=>{const other=document.createElement(el.localName);el.after(other);other.value=el.localName==="ea-survey-brush"?{start:0,end:1}:el.localName==="ea-specimen-carousel"?{selected:"sand",locked:true}:el.localName==="ea-current-vane"?{bearing:180,speed:3}:el.localName==="ea-transect-picker"?{stations:["B"]}:el.localName==="ea-tide-plot"?{hour:0,range:1}:{depth:55,samples:[5]}});
+   assert.deepEqual(await page.locator(tag).first().evaluate(el=>el.value),val);
+   await page.locator(tag).first().evaluate(el=>{el.setAttribute("disabled","")});
    assert.equal(await page.locator("form").evaluate(form=>new FormData(form).get("control")),null);
+   await page.locator(tag).nth(1).evaluate(el=>el.remove());
   }
   await page.close();console.log("Interactive geometry, input, form reset, disabled, hero and responsive checks passed.");
  }finally{if(browser)await browser.close();server.kill()}
