@@ -30,6 +30,16 @@
       "name": "Current Vane",
       "tag": "ea-current-vane",
       "path": "components/current-vane"
+    },
+    {
+      "name": "Sample Divider",
+      "tag": "ea-sample-divider",
+      "path": "components/sample-divider"
+    },
+    {
+      "name": "Sediment Strata",
+      "tag": "ea-sediment-strata",
+      "path": "components/sediment-strata"
     }
   ]
 }
