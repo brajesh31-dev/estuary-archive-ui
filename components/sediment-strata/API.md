@@ -10,7 +10,7 @@ Use the `ea-sediment-strata` custom element with one independent ES-module runti
 
 | Field | Type | Domain / semantics | Default |
 |---|---|---|---|
-| `order` | `('silt'|'sand'|'shell'|'peat')[]` | Complete unique known set, ordered | [silt,sand,shell,peat] |
+| `order` | `('silt'\|'sand'\|'shell'\|'peat')[]` | Complete unique known set, ordered | [silt,sand,shell,peat] |
 
 Representative initial value in the gallery/demo:
 
