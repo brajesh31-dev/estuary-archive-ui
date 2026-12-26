@@ -1,1 +1,40 @@
-{"name":"@brajesh31-dev/estuary-archive-ui","version":"0.1.0","private":true,"type":"module","description":"Independent coastal field instrument web components","scripts":{"test":"node tools/verify.mjs"},"files":["components/*/index.js","components/*/README.md","README.md","LICENSE"],"exports":{"./tide-plot":"./components/tide-plot/index.js","./depth-sampler":"./components/depth-sampler/index.js","./transect-picker":"./components/transect-picker/index.js"},"license":"MIT","publishConfig":{"registry":"https://npm.pkg.github.com"}}
+{
+  "name": "@brajesh31-dev/estuary-archive-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent coastal field instrument web components",
+  "scripts": {
+    "test": "node tools/verify.mjs"
+  },
+  "files": [
+    "components/*/index.js",
+    "components/*/index.d.ts",
+    "components/*/README.md",
+    "README.md",
+    "LICENSE",
+    "docs/architecture.md"
+  ],
+  "exports": {
+    "./tide-plot": {
+      "types": "./components/tide-plot/index.d.ts",
+      "import": "./components/tide-plot/index.js"
+    },
+    "./depth-sampler": {
+      "types": "./components/depth-sampler/index.d.ts",
+      "import": "./components/depth-sampler/index.js"
+    },
+    "./transect-picker": {
+      "types": "./components/transect-picker/index.d.ts",
+      "import": "./components/transect-picker/index.js"
+    }
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/estuary-archive-ui.git"
+  }
+}
