@@ -100,3 +100,38 @@ import "@brajesh31/estuary-archive-ui/tide-plot";
 7. Report failures as failures and do not overwrite a published version or manufacture an artificial success.
 
 For the formal staging flow see [npm staged publishing](https://docs.npmjs.com/staged-publishing/) and for GitHub delivery syntax see [jsDelivr GitHub delivery](https://www.jsdelivr.com/?docs=gh).
+
+## Independent component releases and registry packages
+
+The umbrella bundle and individual component bundles are separate deliverables. Each individual package contains one exact dependency-free runtime, its matching declaration, component README, API contract, original-code license and package manifest (six entries). It has a root import rather than an umbrella subpath. The planned package version is 0.2.0, preview; the independent GitHub release tags are distinct from umbrella v0.2.0. A tag or package name below is a target, not evidence of a completed publication.
+
+| Control | Personal npm name | Organization npm / GitHub package name | Independent release tag |
+|---|---|---|---|
+| Tide Plot | `@brajesh31/estuary-archive-ui-tide-plot` | `@brajesh31-dev/estuary-archive-ui-tide-plot` | `tide-plot-v0.2.0` |
+| Depth Sampler | `@brajesh31/estuary-archive-ui-depth-sampler` | `@brajesh31-dev/estuary-archive-ui-depth-sampler` | `depth-sampler-v0.2.0` |
+| Transect Picker | `@brajesh31/estuary-archive-ui-transect-picker` | `@brajesh31-dev/estuary-archive-ui-transect-picker` | `transect-picker-v0.2.0` |
+| Survey Brush | `@brajesh31/estuary-archive-ui-survey-brush` | `@brajesh31-dev/estuary-archive-ui-survey-brush` | `survey-brush-v0.2.0` |
+| Specimen Carousel | `@brajesh31/estuary-archive-ui-specimen-carousel` | `@brajesh31-dev/estuary-archive-ui-specimen-carousel` | `specimen-carousel-v0.2.0` |
+| Current Vane | `@brajesh31/estuary-archive-ui-current-vane` | `@brajesh31-dev/estuary-archive-ui-current-vane` | `current-vane-v0.2.0` |
+| Sample Divider | `@brajesh31/estuary-archive-ui-sample-divider` | `@brajesh31-dev/estuary-archive-ui-sample-divider` | `sample-divider-v0.2.0` |
+| Sediment Strata | `@brajesh31/estuary-archive-ui-sediment-strata` | `@brajesh31-dev/estuary-archive-ui-sediment-strata` | `sediment-strata-v0.2.0` |
+| Beacon Sequence | `@brajesh31/estuary-archive-ui-beacon-sequence` | `@brajesh31-dev/estuary-archive-ui-beacon-sequence` | `beacon-sequence-v0.2.0` |
+| Ledger Seal | `@brajesh31/estuary-archive-ui-ledger-seal` | `@brajesh31-dev/estuary-archive-ui-ledger-seal` | `ledger-seal-v0.2.0` |
+| Quadrat Counter | `@brajesh31/estuary-archive-ui-quadrat-counter` | `@brajesh31-dev/estuary-archive-ui-quadrat-counter` | `quadrat-counter-v0.2.0` |
+| Station Comparator | `@brajesh31/estuary-archive-ui-station-comparator` | `@brajesh31-dev/estuary-archive-ui-station-comparator` | `station-comparator-v0.2.0` |
+| Bubble Level | `@brajesh31/estuary-archive-ui-bubble-level` | `@brajesh31-dev/estuary-archive-ui-bubble-level` | `bubble-level-v0.2.0` |
+| Field Timer | `@brajesh31/estuary-archive-ui-field-timer` | `@brajesh31-dev/estuary-archive-ui-field-timer` | `field-timer-v0.2.0` |
+
+After the exact relevant package is available, select the corresponding registry and install the one module, without needing the umbrella:
+
+```sh
+npm install --registry https://registry.npmjs.org @brajesh31/estuary-archive-ui-tide-plot@0.2.0
+npm install --registry https://registry.npmjs.org @brajesh31-dev/estuary-archive-ui-tide-plot@0.2.0
+npm install --registry https://npm.pkg.github.com @brajesh31-dev/estuary-archive-ui-tide-plot@0.2.0
+```
+
+```js
+import "@brajesh31/estuary-archive-ui-tide-plot";
+```
+
+One-file GitHub-backed CDN delivery remains available regardless of these package versions. The per-control releases attach an independent tarball, its SHA-256 digest and source/artifact hash evidence. npm personal and organization versions remain subject to the separate staged-publication approval. The GitHub registry is independently verified, not interchangeable with npm.
