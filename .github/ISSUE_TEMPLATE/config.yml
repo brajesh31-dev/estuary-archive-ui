@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Developer support guide
+    url: https://github.com/brajesh31-dev/estuary-archive-ui/blob/main/SUPPORT.md
+    about: Review integration, troubleshooting and meaningful report guidance.
+  - name: Private vulnerability reporting
+    url: https://github.com/brajesh31-dev/estuary-archive-ui/security
+    about: Report potential vulnerabilities privately; do not put exploit details or sensitive data in public issues.
