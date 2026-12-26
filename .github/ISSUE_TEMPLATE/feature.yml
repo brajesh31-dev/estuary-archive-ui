@@ -1,0 +1,44 @@
+name: Meaningful component improvement
+description: Propose a genuine interaction, documentation or accessibility improvement to an implemented control
+title: "[Improvement]: "
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Interaction and value contract
+        - Accessibility or keyboard path
+        - Documentation or integration
+        - Testing and verification
+        - Packaging and release correctness
+        - Other legitimate improvement
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component tag, source path or documentation
+      placeholder: ea-survey-brush / components/survey-brush
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: Actual problem or unmet use case
+      description: Explain what a consumer cannot currently accomplish or what is wrong with the documented behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior and intended state contract
+      description: Describe the real interaction, keyboard path, form behavior and why it is useful. Avoid recolor-only controls or filler activity.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Reproduction, example or test criterion
+    validations:
+      required: true
