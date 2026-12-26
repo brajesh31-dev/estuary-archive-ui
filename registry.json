@@ -50,6 +50,16 @@
       "name": "Ledger Seal",
       "tag": "ea-ledger-seal",
       "path": "components/ledger-seal"
+    },
+    {
+      "name": "Quadrat Counter",
+      "tag": "ea-quadrat-counter",
+      "path": "components/quadrat-counter"
+    },
+    {
+      "name": "Station Comparator",
+      "tag": "ea-station-comparator",
+      "path": "components/station-comparator"
     }
   ]
 }
