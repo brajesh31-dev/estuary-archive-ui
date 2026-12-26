@@ -40,6 +40,16 @@
       "name": "Sediment Strata",
       "tag": "ea-sediment-strata",
       "path": "components/sediment-strata"
+    },
+    {
+      "name": "Beacon Sequence",
+      "tag": "ea-beacon-sequence",
+      "path": "components/beacon-sequence"
+    },
+    {
+      "name": "Ledger Seal",
+      "tag": "ea-ledger-seal",
+      "path": "components/ledger-seal"
     }
   ]
 }
