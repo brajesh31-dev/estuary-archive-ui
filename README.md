@@ -46,14 +46,14 @@ The scope is deliberately browser-local and fictional. Estuary does not receive 
 | --- | --- |
 | Live gallery / source | **14 original independent controls**, all verified at the current source checkpoint |
 | Historical planning target | 99 controls, randomly selected once from 30–300. This is a planning count, not a claim of completed controls; further expansion is paused while this repository is completed. |
-| Last baseline control deployment | [GitHub Actions run 51876793128](https://github.com/brajesh31-dev/estuary-archive-ui/actions/runs/51876793128), source [990a1b9](https://github.com/brajesh31-dev/estuary-archive-ui/commit/990a1b91747705ad82f2d56fb7aeac634887678f) |
-| Public GitHub Packages | [v0.1.0](https://github.com/brajesh31-dev/estuary-archive-ui/pkgs/npm/estuary-archive-ui), containing the initial three controls |
-| Existing release | [v0.1.0 preview](https://github.com/brajesh31-dev/estuary-archive-ui/releases/tag/v0.1.0), explicitly labeled as an initial preview |
-| 14-control distribution candidate | v0.2.0 source/packaging candidate; existing published version is not silently overwritten |
-| npm.js candidate scopes | Personal `@brajesh31/estuary-archive-ui` and organization `@brajesh31-dev/estuary-archive-ui`. Owner scope and baseline code-only dry runs have been verified; actual public publishing still requires the separate authorized 2FA step. Do not assume these npm packages are presently public. |
-| jsDelivr | All 14 immutable GitHub-source module URLs at the baseline commit were verified byte-for-byte. This does not depend on an npm publication. |
+| Verified release deployment | [Pages run 51881062775](https://github.com/brajesh31-dev/estuary-archive-ui/actions/runs/51881062775) at the [release source](https://github.com/brajesh31-dev/estuary-archive-ui/commit/3e27eef982ae196863b0cd3910ad903fe3972e95) |
+| Public GitHub Packages | [15 public packages](https://github.com/brajesh31-dev?tab=packages&repo_name=estuary-archive-ui): one umbrella and 14 independent controls at 0.2.0 preview; earlier 0.1.0 retained |
+| GitHub Releases | [v0.2.0 umbrella](https://github.com/brajesh31-dev/estuary-archive-ui/releases/tag/v0.2.0) plus [14 individual component previews](https://github.com/brajesh31-dev/estuary-archive-ui/releases), each with archive, hash evidence and checksum |
+| npm.js staged scopes | 30 versions submitted and registry hash-verified, 15 each under `@brajesh31` and `@brajesh31-dev`; separate owner approval required before npm public availability |
+| jsDelivr | All 14 immutable module URLs byte-verified at baseline and the [npm stage source](https://github.com/brajesh31-dev/estuary-archive-ui/commit/daab2d53bc6e77d6bfe8777e98d846ad5107a60f); npm-backed CDN awaits public npm approval |
+| Community | [Discussions](https://github.com/brajesh31-dev/estuary-archive-ui/discussions), six categories; issue and PR templates; sole `main` branch |
 
-See [versioning and distribution](docs/distribution.md) for installation channels and the difference between source, gallery, staged archives and actual package publication. The [delivery matrix](docs/delivery-matrix.md) lists the umbrella package and all 14 independent component package names, release tags and immutable CDN links; proposed package versions are not claimed live. The GitHub repository remains the source of truth for code and verified run history.
+See [versioning and distribution](docs/distribution.md) for installation channels and the difference between source, gallery, staged archives and actual package publication. The [delivery matrix](docs/delivery-matrix.md) lists the umbrella package and all 14 independent component package names, release tags and immutable CDN links; the recorded status distinguishes published GitHub versions from npm stages. The GitHub repository remains the source of truth for code and verified run history.
 
 ## Interactive component inventory
 
@@ -120,12 +120,14 @@ Use a GitHub-backed jsDelivr path pinned to the verified source commit, not a ch
 
 Replace `tide-plot` with a slug from the component registry. All fourteen paths at this immutable commit were checked against the exact GitHub source bytes. This is a GitHub-backed CDN delivery path, not an npm delivery claim. The pinned version preserves reproducibility if the default branch later changes.
 
-### Verified existing GitHub Packages preview
+### Verified GitHub Packages previews
 
-The initial public release v0.1.0 includes Tide Plot, Depth Sampler and Transect Picker only. Using the actual existing package version:
+The original public v0.1.0 remains available (three controls). The published v0.2.0 umbrella contains all 14, and every independent component has a matching GitHub package. Install either versioned package form:
 
 ~~~sh
-npm install --registry=https://npm.pkg.github.com @brajesh31-dev/estuary-archive-ui@0.1.0
+npm install --registry=https://npm.pkg.github.com @brajesh31-dev/estuary-archive-ui@0.2.0
+# One independent package instead of the umbrella:
+npm install --registry=https://npm.pkg.github.com @brajesh31-dev/estuary-archive-ui-tide-plot@0.2.0
 ~~~
 
 ~~~js
@@ -134,9 +136,9 @@ import "@brajesh31-dev/estuary-archive-ui/tide-plot";
 
 GitHub Packages may require a valid npm client authentication context with appropriate package-read permission. Credentials are not a part of this project. Use the official GitHub Packages configuration guidance. An immutable CDN module or local source copy does not depend on the package registry.
 
-### npm.js scope candidates (staged, not an availability claim)
+### npm.js staged versions (not an availability claim)
 
-The intended npm scopes for the expanded candidate are the verified personal `@brajesh31` and existing organization `@brajesh31-dev`. Each code-only v0.2.0 baseline candidate was inspected before publishing. An expanded developer-documentation staging dry-run was also checked locally; the exact final stage requires its own inventory check. Public availability is contingent on the separate owner-approved npm 2FA workflow; an npm dry-run is not a publication.
+All 30 original-code v0.2.0 archives were built, installed offline and submitted to npm staging under the verified personal `@brajesh31` and existing organization `@brajesh31-dev` scopes. Registry stage listings confirmed all 30 exact package names, versions and archive hashes. The umbrella contains 14 controls; each independent package contains one. Public npm availability remains contingent on the separate owner 2FA approval; staging alone is not publication.
 
 Only after the package/version has been verified public, the expected commands are:
 
@@ -146,7 +148,7 @@ npm install @brajesh31/estuary-archive-ui@0.2.0
 npm install @brajesh31-dev/estuary-archive-ui@0.2.0
 ~~~
 
-Do not try the candidate commands under the assumption that a version already exists. The [distribution guide](docs/distribution.md) explains how to verify each registry, CDN route, and release.
+Do not treat staged versions as public npm availability. The [distribution guide](docs/distribution.md) explains how to verify each registry, CDN route, and release.
 
 ## Native forms and typed state
 
@@ -283,7 +285,7 @@ General questions, reproduction guidance and bug-report requirements are explain
 
 ## Versioning, licensing and artwork
 
-The verified existing public release v0.1.0 contains three controls, even though the current gallery now contains 14. The staged expanded release is version0.2.0; a version may be described as published only after the exact registry and release are verified. No dependency or installation claim is made based merely on source manifests or dry-run output.
+The existing public v0.1.0 contains three controls. The public GitHub v0.2.0 preview provides all 14 in an umbrella and independent releases; the corresponding 30 npm versions are staged, awaiting owner approval. No dependency or installation claim is made based merely on source manifests or dry-run output.
 
 Original software and original code-native visual geometry are MIT-licensed under [LICENSE](LICENSE). The fictional hero photograph and gallery illustration assets are explicitly separate from code distribution. Registry packages exclude the hero, gallery, demos and standalone gallery diagrams. Developer documentation and declarations may be included in code distributions as allowed by the package manifest. See [ARTWORK.md](ARTWORK.md) and [distribution](docs/distribution.md).
 
