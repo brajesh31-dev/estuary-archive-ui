@@ -2,13 +2,13 @@
 
 Estuary maintains one original code source and multiple distinct delivery channels. Each channel has its own independent verification. A staged package is not a published package, and a live gallery is not a registry artifact.
 
-## Verified current baseline
+## Verified distribution checkpoint — 26 December 2026
 
-- Source and gallery: 14 independent runtime modules in the exact verified baseline `990a1b91747705ad82f2d56fb7aeac634887678f`, with [Pages run 51876793128](https://github.com/brajesh31-dev/estuary-archive-ui/actions/runs/51876793128) completed successfully.
-- Existing public GitHub package: [@brajesh31-dev/estuary-archive-ui v0.1.0](https://github.com/brajesh31-dev/estuary-archive-ui/pkgs/npm/estuary-archive-ui), containing the initial Tide Plot, Depth Sampler and Transect Picker.
-- Existing GitHub preview release: [v0.1.0](https://github.com/brajesh31-dev/estuary-archive-ui/releases/tag/v0.1.0).
-- v0.2.0 candidate: expanded 14-control original-code-only distribution. The verified personal npm.js scope `@brajesh31` and existing organization scope `@brajesh31-dev` candidate archives passed 46-entry baseline staging dry runs before handbook additions. The expanded developer-docs archive was also locally inspected with 76 allowlisted original code/developer-documentation entries for the organization npm scope; the final exact staging inventory must be checked again after the repository enhancement. Publication remains contingent on the separately authorized owner 2FA. Do not report them as public until exact registry readback confirms version.
-- CDN: all fourteen immutable GitHub-backed jsDelivr paths were verified to return byte-identical source at the baseline commit. No npm publication is needed for this route.
+- Source and gallery: 14 independent modules, final [Pages run 51881062775](https://github.com/brajesh31-dev/estuary-archive-ui/actions/runs/51881062775) successfully deployed exact release commit `3e27eef982ae196863b0cd3910ad903fe3972e95`.
+- GitHub Packages: [15 public package names](https://github.com/brajesh31-dev?tab=packages&repo_name=estuary-archive-ui), including `@brajesh31-dev/estuary-archive-ui@0.2.0` and 14 standalone component packages, all original code-only. The prior v0.1.0 umbrella remains available (three control baseline).
+- GitHub releases: [umbrella v0.2.0](https://github.com/brajesh31-dev/estuary-archive-ui/releases/tag/v0.2.0) plus 14 distinct component tags, all with checksum and source/hash evidence; see [delivery matrix](delivery-matrix.md).
+- npm.js: all 30 staged submissions hash-verified against source `daab2d53bc6e77d6bfe8777e98d846ad5107a60f`. 15 personal and 15 organization. Explicit owner approval is still required before public npm installs.
+- CDN: 14 immutable GitHub-backed jsDelivr URLs byte-identical at baseline and stage source; npm-backed CDN awaits public npm approval.
 
 ## Channel A — GitHub Pages live demos
 
@@ -33,12 +33,13 @@ For example:
 
 Slug must be an implemented registry entry; see [API index](API-INDEX.md). Verify new pinned URLs against actual source bytes if the commit changes. This route serves GitHub source files and is not an npm CDN path. Do not claim npm-backed jsDelivr versions until the package is public and the exact CDN bytes have been checked.
 
-## Channel C — existing public GitHub Packages
+## Channel C — verified public GitHub Packages
 
-For one of the initial three controls:
+For the current fourteen-control umbrella or one independent component:
 
 ~~~sh
-npm install --registry=https://npm.pkg.github.com @brajesh31-dev/estuary-archive-ui@0.1.0
+npm install --registry=https://npm.pkg.github.com @brajesh31-dev/estuary-archive-ui@0.2.0
+npm install --registry=https://npm.pkg.github.com @brajesh31-dev/estuary-archive-ui-depth-sampler@0.2.0
 ~~~
 
 ~~~js
@@ -61,11 +62,11 @@ npm install @brajesh31-dev/estuary-archive-ui@0.2.0
 
 The organization scope is expected to match the original GitHub ownership, but the registry identity and authorization are distinct. Use the intended registry explicitly when preparing/publishing. npm 2FA, owner scope permission and package availability cannot be assumed from a local dry run.
 
-The same subpaths identify corresponding standalone modules in independently prepared candidate archives. For example, the planned personal scope uses import "@brajesh31/estuary-archive-ui/current-vane"; the existing GitHub v0.1.0 package does **not** contain Current Vane.
+The same subpaths identify corresponding standalone modules in independently prepared candidate archives. For example, the staged personal scope uses import "@brajesh31/estuary-archive-ui/current-vane"; the existing GitHub v0.1.0 package does **not** contain Current Vane.
 
 ## Code-only packaging boundary
 
-The developer manifest is private. A publication process may stage a separate, explicitly approved manifest for a particular registry/scope. That process must not accidentally publish from the source root or include excluded material. Runtime files consist of 14 self-contained JavaScript modules and declarations; permitted developer READMEs and architecture documentation, license and manifests are also included. The expected original fourteen-control baseline archive inventory was 46 files. After adding the handbook, npm dry-run of the private source developer manifest includes the new docs/README.md automatically (47 entries), while a separate expanded publication staging configuration may explicitly include additional approved API and handbook material. The final staged artifact needs its own exact allowlist verification.
+The developer manifest is private. A publication process may stage a separate, explicitly approved manifest for a particular registry/scope. That process must not accidentally publish from the source root or include excluded material. Runtime files consist of 14 self-contained JavaScript modules and declarations; permitted developer READMEs and architecture documentation, license and manifests are also included. The expected original fourteen-control baseline archive inventory was 46 files. After adding the handbook, npm dry-run of the private source developer manifest includes the new docs/README.md automatically (47 entries), while a separate expanded publication staging configuration may explicitly include additional approved API and handbook material. The final 78-entry umbrella and 6-entry individual archives were independently verified; all 30 actual staged artifact hashes matched the submitted archives.
 
 Excluded material includes:
 
