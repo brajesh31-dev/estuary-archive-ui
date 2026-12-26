@@ -26,8 +26,10 @@ Development target: **99 distinct instruments**, chosen randomly once from 30–
 | Current vane | Directly drag a polar vector, updating its bearing, length and flow movement. | [Standalone module](components/current-vane/) |
 | Sample divider | Allocate a conserved 100-unit sample; proportional linked portions tilt a balance. | [Standalone module](components/sample-divider/) |
 | Sediment strata | Reorder known layers to recalculate the core geometry and depths. | [Standalone module](components/sediment-strata/) |
+| Beacon sequence | Toggle an eight-frame local animation and select frame interval. | [Standalone module](components/beacon-sequence/) |
+| Ledger seal | Deliberate hold-to-commit or explicit two-step confirmation, with a physical stamp. | [Standalone module](components/ledger-seal/) |
 
-The source registry contains eight controls. Each runtime module is one independent file with its own styles and geometry, no downloads or shared JavaScript. The live gallery is deployed only after hosted verification. Package releases are code-only previews of the implemented inventory, not completed 99-instrument releases.
+The source registry contains ten controls. Each runtime module is one independent file with its own styles and geometry, no downloads or shared JavaScript. The live gallery is deployed only after hosted verification. Package releases are code-only previews of the implemented inventory, not completed 99-instrument releases.
 
 ## Repository journey
 1. Validate each instrument in isolation and on the gallery.
