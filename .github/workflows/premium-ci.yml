@@ -1,0 +1,26 @@
+name: Verify developer documentation and source package boundary
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: premium-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-docs-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify actual standalone controls and inventory
+        run: node tools/verify.mjs
+      - name: Check developer guides and local documentation links
+        run: node tools/verify-docs.mjs
+      - name: Inspect exact code-only archive without publishing
+        run: node tools/verify-package.mjs
