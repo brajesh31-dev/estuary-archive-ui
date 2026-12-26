@@ -10,7 +10,7 @@ Use the `ea-specimen-carousel` custom element with one independent ES-module run
 
 | Field | Type | Domain / semantics | Default |
 |---|---|---|---|
-| `selected` | `'silt'|'sand'|'shell'|'algae'` | One known material key | silt |
+| `selected` | `'silt'\|'sand'\|'shell'\|'algae'` | One known material key | silt |
 | `locked` | `boolean` | True only when sealed or literal true assigned | false |
 
 Representative initial value in the gallery/demo:
