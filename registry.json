@@ -1,1 +1,35 @@
-{"target":99,"components":[{"name":"Tide plot","tag":"ea-tide-plot","path":"components/tide-plot"},{"name":"Depth sampler","tag":"ea-depth-sampler","path":"components/depth-sampler"},{"name":"Transect picker","tag":"ea-transect-picker","path":"components/transect-picker"}]}
+{
+  "target": 99,
+  "components": [
+    {
+      "name": "Tide plot",
+      "tag": "ea-tide-plot",
+      "path": "components/tide-plot"
+    },
+    {
+      "name": "Depth sampler",
+      "tag": "ea-depth-sampler",
+      "path": "components/depth-sampler"
+    },
+    {
+      "name": "Transect picker",
+      "tag": "ea-transect-picker",
+      "path": "components/transect-picker"
+    },
+    {
+      "name": "Survey Brush",
+      "tag": "ea-survey-brush",
+      "path": "components/survey-brush"
+    },
+    {
+      "name": "Specimen Carousel",
+      "tag": "ea-specimen-carousel",
+      "path": "components/specimen-carousel"
+    },
+    {
+      "name": "Current Vane",
+      "tag": "ea-current-vane",
+      "path": "components/current-vane"
+    }
+  ]
+}
