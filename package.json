@@ -63,6 +63,14 @@
     "./station-comparator": {
       "types": "./components/station-comparator/index.d.ts",
       "import": "./components/station-comparator/index.js"
+    },
+    "./bubble-level": {
+      "types": "./components/bubble-level/index.d.ts",
+      "import": "./components/bubble-level/index.js"
+    },
+    "./field-timer": {
+      "types": "./components/field-timer/index.d.ts",
+      "import": "./components/field-timer/index.js"
     }
   },
   "license": "MIT",
